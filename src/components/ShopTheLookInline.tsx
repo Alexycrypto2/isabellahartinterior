@@ -1,4 +1,4 @@
-import { ExternalLink, Star, ShoppingBag } from "lucide-react";
+import { ExternalLink, ShoppingBag } from "lucide-react";
 import { useActiveProducts } from "@/hooks/useProducts";
 import { resolveImageUrl } from "@/lib/imageResolver";
 import { withUtm } from "@/lib/utm";
@@ -8,58 +8,140 @@ interface ShopTheLookInlineProps {
   blogTitle: string;
   blogContent: string;
   category: string;
+  blogSlug?: string;
 }
 
-const ShopTheLookInline = ({ blogTitle, blogContent, category }: ShopTheLookInlineProps) => {
+// Words that appear in almost every product name / article and prove nothing.
+const STOPWORDS = new Set([
+  "the", "and", "for", "with", "from", "this", "that", "your", "you", "are",
+  "set", "pack", "piece", "pieces", "home", "decor", "room", "style",
+  "modern", "new", "best", "top", "inch", "inches", "large", "small",
+  "white", "black", "color", "colour", "design", "look", "guide", "ideas",
+]);
+
+// Colour / style words: when the article is about one of these, a product
+// carrying the same word is a genuinely strong match.
+const STYLE_TERMS = [
+  "burgundy", "wine", "merlot", "vintage", "antique", "biophilic",
+  "organic", "warm", "earthy", "natural", "rustic", "boho", "farmhouse",
+  "minimalist", "cozy", "hygge", "fall", "autumn", "winter", "spring",
+  "sage", "olive", "terracotta", "rattan", "linen", "jute", "velvet",
+  "brass", "ceramic", "woven", "wooden", "marble", "boucle",
+];
+
+// Curated keyword hints per known post. Hints only boost real catalog
+// products whose name/description/category contains the word; they never
+// invent a product.
+const SLUG_HINTS: Record<string, string[]> = {
+  "burgundy-home-decor": ["burgundy", "wine", "merlot", "velvet", "brass", "candle", "mirror"],
+  "warm-earthy-living-room-ideas": ["rattan", "ceramic", "linen", "earthy", "terracotta", "woven"],
+  "nature-decor-spring-textures-organic-home": ["rattan", "linen", "jute", "organic", "natural", "woven"],
+  "biophilic-decor-spring-indoor-plants": ["plant", "planter", "rattan", "leaf", "green", "botanical"],
+  "vintage-style-antique-decor-sustainable-home": ["vintage", "antique", "brass", "patina", "curated"],
+  "diy-home-decor-fall": ["fall", "autumn", "pumpkin", "candle", "cozy"],
+};
+
+const tokenize = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/[\s-]+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+
+const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopTheLookInlineProps) => {
   const { data: products } = useActiveProducts();
-  
+
   if (!products || products.length === 0) return null;
 
-  // Extract keywords from blog content for smart matching
-  const contentLower = (blogTitle + ' ' + blogContent).toLowerCase().replace(/<[^>]*>/g, '');
-  
-  // Score products by relevance to blog content
-  const scoredProducts = products.map(product => {
-    let score = 0;
-    const nameLower = product.name.toLowerCase();
-    const descLower = (product.description || '').toLowerCase();
-    const catLower = product.category.toLowerCase();
-    
-    // Category match
-    if (category.toLowerCase().includes(catLower) || catLower.includes(category.toLowerCase())) {
-      score += 10;
-    }
-    
-    // Name words appearing in content
-    const nameWords = nameLower.split(/\s+/).filter(w => w.length > 3);
-    for (const word of nameWords) {
-      if (contentLower.includes(word)) score += 5;
-    }
-    
-    // Description keywords in content
-    const descWords = descLower.split(/\s+/).filter(w => w.length > 4);
-    for (const word of descWords) {
-      if (contentLower.includes(word)) score += 2;
-    }
-    
-    // Featured bonus
-    if (product.is_featured) score += 3;
-    
-    // Rating bonus
-    if (product.rating && product.rating >= 4) score += 2;
-    
-    return { ...product, score };
-  });
+  const titleTerms = new Set(tokenize(blogTitle));
+  const bodyTerms = new Set(tokenize(blogContent));
+  const contentLower = (blogTitle + " " + blogContent)
+    .toLowerCase()
+    .replace(/<[^>]*>/g, " ");
+  const hints = new Set(blogSlug ? SLUG_HINTS[blogSlug] || [] : []);
+  const articleStyleTerms = STYLE_TERMS.filter(
+    (term) => titleTerms.has(term) || hints.has(term)
+  );
 
-  const topMatches = scoredProducts
-    .filter(p => p.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+  const scored = products
+    .map((product) => {
+      const nameLower = product.name.toLowerCase();
+      const productText = `${product.name} ${product.description || ""} ${product.category}`.toLowerCase();
+      const nameTerms = [...new Set(tokenize(product.name))];
+      const descTerms = [...new Set(tokenize(product.description || ""))];
 
-  // Fallback to featured if no good matches
-  const displayProducts = topMatches.length >= 2 
-    ? topMatches 
-    : scoredProducts.sort((a, b) => b.score - a.score).slice(0, 3);
+      let score = 0;
+      let strongSignal = false;
+
+      // Exact product-name phrase mentioned in the article: strongest proof.
+      if (nameLower.length > 8 && contentLower.includes(nameLower)) {
+        score += 40;
+        strongSignal = true;
+      }
+
+      let bodyNameHits = 0;
+      for (const term of nameTerms) {
+        if (titleTerms.has(term)) {
+          score += 12;
+          strongSignal = true;
+        } else if (hints.has(term)) {
+          score += 10;
+          strongSignal = true;
+        } else if (bodyTerms.has(term)) {
+          score += 4;
+          bodyNameHits += 1;
+        }
+      }
+      if (bodyNameHits >= 3) strongSignal = true;
+
+      // Colour/style agreement between article and product.
+      for (const term of articleStyleTerms) {
+        if (productText.includes(term)) {
+          score += 15;
+          strongSignal = true;
+        }
+      }
+
+      // Description overlap counts for less, and is capped so long
+      // descriptions cannot outscore a true name/style match.
+      let descScore = 0;
+      for (const term of descTerms) {
+        if (titleTerms.has(term) || hints.has(term)) descScore += 3;
+        else if (bodyTerms.has(term)) descScore += 1;
+      }
+      score += Math.min(descScore, 10);
+
+      // Category alone never qualifies a product; it only breaks ties
+      // between products that already match the article.
+      if (
+        score > 0 &&
+        product.category &&
+        category &&
+        (category.toLowerCase().includes(product.category.toLowerCase()) ||
+          product.category.toLowerCase().includes(category.toLowerCase()))
+      ) {
+        score += 2;
+      }
+      if (score > 0 && product.is_featured) score += 1;
+
+      return { ...product, score, strongSignal };
+    })
+    // Meaningful relevance only: no random featured/category fallback.
+    // If nothing truly matches, the box simply does not render.
+    .filter((p) => p.strongSignal && p.score >= 12)
+    .sort((a, b) => b.score - a.score);
+
+  // De-duplicate the same product appearing more than once in the catalog.
+  const seen = new Set<string>();
+  const displayProducts = scored
+    .filter((p) => {
+      const key = (p.affiliate_url || p.name).toLowerCase().trim();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 6);
 
   if (displayProducts.length === 0) return null;
 
@@ -74,17 +156,17 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category }: ShopTheLookInli
         </h3>
       </div>
       <p className="text-sm text-muted-foreground mb-5">
-        Get the exact pieces featured in this article — handpicked from Amazon's top-rated collection.
+        Pieces that match this guide, gathered in one place.
       </p>
 
-      <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         {displayProducts.map((product) => (
           <a
             key={product.id}
             href={withUtm(product.affiliate_url, "blog", "shop-the-look")}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            onClick={() => trackProductClick(product.id, product.name, 'blog', 'shop-the-look')}
+            onClick={() => trackProductClick(product.id, product.name, "blog", "shop-the-look")}
             className="group flex gap-4 p-3 rounded-xl bg-background border border-border hover:border-primary/30 hover:shadow-sm transition-all duration-200"
           >
             <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-muted">
@@ -96,23 +178,13 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category }: ShopTheLookInli
               />
             </div>
             <div className="flex flex-col justify-center min-w-0 flex-1">
-              <h4 className="font-medium text-foreground text-sm line-clamp-1 group-hover:text-primary transition-colors">
+              <h4 className="font-medium text-foreground text-sm line-clamp-2 group-hover:text-primary transition-colors">
                 {product.name}
               </h4>
-              {product.rating && product.rating > 0 && (
-                <div className="flex items-center gap-1 mt-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className={`w-2.5 h-2.5 ${i < Math.round(product.rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`} />
-                  ))}
-                  <span className="text-[10px] text-muted-foreground ml-0.5">({product.reviews || 0})</span>
-                </div>
-              )}
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-sm font-semibold text-foreground">{product.price}</span>
-                {product.original_price && (
-                  <span className="text-xs text-muted-foreground line-through">{product.original_price}</span>
-                )}
-              </div>
+              {/* Stored prices/ratings go stale; Amazon shows the live ones. */}
+              <span className="text-xs font-medium text-accent mt-1">
+                Check price on Amazon
+              </span>
             </div>
             <div className="flex items-center flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
               <ExternalLink className="w-4 h-4 text-muted-foreground" />

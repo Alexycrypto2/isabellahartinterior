@@ -6,8 +6,6 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import PinterestSaveButton from "@/components/PinterestSaveButton";
 import PageTransition from "@/components/PageTransition";
-import BlogCategoryLinks from "@/components/BlogCategoryLinks";
-import BlogProductShowcase from "@/components/BlogProductShowcase";
 import ShopTheLookInline from "@/components/ShopTheLookInline";
 import BlogComments from "@/components/BlogComments";
 import JsonLd from "@/components/JsonLd";
@@ -297,23 +295,14 @@ const BlogPost = () => {
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
           />
 
-          {/* Shop the Look - inline smart matching */}
+          {/* Shop the Look — one matched box only */}
           <div className="max-w-3xl mx-auto">
-            <ShopTheLookInline 
+            <ShopTheLookInline
               blogTitle={post.title}
               blogContent={post.content}
               category={post.category}
+              blogSlug={post.slug}
             />
-          </div>
-
-          {/* Product Showcase */}
-          <div className="max-w-4xl mx-auto">
-            <BlogProductShowcase category={post.category} />
-          </div>
-
-          {/* Internal Links to Product Categories */}
-          <div className="max-w-3xl mx-auto">
-            <BlogCategoryLinks category={post.category} />
           </div>
 
           {/* Comments Section */}
