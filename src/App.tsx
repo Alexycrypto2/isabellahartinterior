@@ -13,6 +13,7 @@ import ProtectedAdminRoute from "@/components/ProtectedAdminRoute";
 import DeveloperPanel from './pages/DeveloperPanel';
 import ErrorBoundary from "@/components/ErrorBoundary";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
+import { useBrandingFavicon } from "@/hooks/useBrandingLogo";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
 import Index from "./pages/Index";
 import { DecorIdeas, Rooms, RoomDetail, StyleGuides, StyleGuideDetail, ShopMyFinds } from "./pages/EditorialHub";
@@ -69,6 +70,7 @@ const queryClient = new QueryClient();
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  useBrandingFavicon();
   
   return (
     <AnimatePresence mode="wait">
