@@ -17,6 +17,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
   useBlogPostById,
@@ -70,6 +80,9 @@ const AdminBlogEditor = () => {
   const [isAiWriterOpen, setIsAiWriterOpen] = useState(autoOpenAi);
   const [isAddingLinks, setIsAddingLinks] = useState(false);
   const [isEmbeddingProducts, setIsEmbeddingProducts] = useState(false);
+  // Auto-insert buttons (Links / Products) rewrite the whole content, so
+  // they must be confirmed first — never insert on a single stray click.
+  const [pendingAutoInsert, setPendingAutoInsert] = useState<'links' | 'products' | null>(null);
   const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
   
   // SEO fields
@@ -431,8 +444,9 @@ const AdminBlogEditor = () => {
               variant="outline"
               size="sm"
               className="rounded-full"
-              onClick={handleAddInternalLinks}
+              onClick={() => setPendingAutoInsert('links')}
               disabled={isAddingLinks || !content}
+              title="Automatically insert internal links (asks for confirmation first)"
             >
               <Link2 className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">{isAddingLinks ? 'Adding...' : 'Links'}</span>
@@ -443,8 +457,9 @@ const AdminBlogEditor = () => {
               variant="outline"
               size="sm"
               className="rounded-full"
-              onClick={handleEmbedProducts}
+              onClick={() => setPendingAutoInsert('products')}
               disabled={isEmbeddingProducts || !content}
+              title="Automatically embed product links (asks for confirmation first)"
             >
               <ShoppingBag className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">{isEmbeddingProducts ? 'Embedding...' : 'Products'}</span>
@@ -844,6 +859,43 @@ const AdminBlogEditor = () => {
           />
         )}
       </form>
+
+      <AlertDialog
+        open={pendingAutoInsert !== null}
+        onOpenChange={(open) => { if (!open) setPendingAutoInsert(null); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pendingAutoInsert === 'products'
+                ? 'Automatically embed product links?'
+                : 'Automatically insert internal links?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This rewrites the post content in the editor and inserts links
+              automatically. Nothing is saved until you press Save, and you
+              can leave without saving to discard it. Only continue if you
+              meant to auto-insert links into this post.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const action = pendingAutoInsert;
+                setPendingAutoInsert(null);
+                if (action === 'products') {
+                  void handleEmbedProducts();
+                } else if (action === 'links') {
+                  void handleAddInternalLinks();
+                }
+              }}
+            >
+              Yes, insert automatically
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };

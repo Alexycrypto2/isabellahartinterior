@@ -35,6 +35,7 @@ interface RichTextEditorProps {
 
 const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProps) => {
   const [editingLink, setEditingLink] = useState(false);
+  const [linkBarOpen, setLinkBarOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [editingImage, setEditingImage] = useState(false);
   const [resizingImage, setResizingImage] = useState(false);
@@ -49,6 +50,10 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
         heading: {
           levels: [1, 2, 3],
         },
+        // StarterKit registers its own Link (openOnClick: true) in TipTap 3.
+        // Disable it so the explicit Link below (openOnClick: false) is the
+        // only one — duplicate registration made link clicks navigate away.
+        link: false,
       }),
       Link.configure({
         openOnClick: false,
@@ -110,19 +115,43 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
     applyImage(url, alt);
   }, [onImageUpload]);
 
+  // Toolbar link button: open an inline URL bar. (window.prompt was used
+  // before, but it is suppressed in some embedded browsers, so the button
+  // appeared to do nothing.)
   const setLink = useCallback(() => {
     if (!editor) return;
+    setLinkUrl(editor.getAttributes('link').href || '');
+    setLinkBarOpen(true);
+  }, [editor]);
 
-    const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('Enter URL:', previousUrl);
-
-    if (url === null) return;
+  const handleSaveLinkBar = useCallback(() => {
+    if (!editor) return;
+    const url = linkUrl.trim();
     if (url === '') {
       editor.chain().focus().extendMarkRange('link').unsetLink().run();
-      return;
+    } else if (editor.state.selection.empty && !editor.isActive('link')) {
+      // No text selected: insert the URL itself as linked text.
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: 'text',
+          text: url,
+          marks: [{ type: 'link', attrs: { href: url } }],
+        })
+        .run();
+    } else {
+      editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
     }
+    setLinkBarOpen(false);
+    setLinkUrl('');
+  }, [editor, linkUrl]);
 
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+  const handleRemoveLinkBar = useCallback(() => {
+    if (!editor) return;
+    editor.chain().focus().extendMarkRange('link').unsetLink().run();
+    setLinkBarOpen(false);
+    setLinkUrl('');
   }, [editor]);
 
   const addImage = useCallback(() => {
@@ -451,6 +480,36 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
           <Redo className="h-4 w-4" />
         </Button>
       </div>
+
+      {linkBarOpen && (
+        <div className="border-b p-2 flex items-center gap-1.5 bg-muted/30">
+          <input
+            type="url"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSaveLinkBar();
+              }
+              if (e.key === 'Escape') setLinkBarOpen(false);
+            }}
+            placeholder="https://... (leave empty to remove link)"
+            aria-label="Link URL"
+            className="flex-1 text-xs px-2 py-1.5 border border-input rounded bg-background text-foreground min-w-[180px]"
+            autoFocus
+          />
+          <Button type="button" variant="default" size="sm" onClick={handleSaveLinkBar} className="text-xs h-7 px-2">
+            Save link
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleRemoveLinkBar} className="text-xs h-7 px-2 text-destructive">
+            Remove
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setLinkBarOpen(false)} className="text-xs h-7 px-2">
+            Cancel
+          </Button>
+        </div>
+      )}
 
       <EditorContent editor={editor} />
     </div>
