@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import { resolve } from "path";
 
-const SITE = "https://isabellehartinteriors.com";
+const SITE = "https://www.isabellehartinteriors.com";
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://hgjqfmechyneaqhipilt.supabase.co";
 const KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhnanFmbWVjaHluZWFxaGlwaWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMTIzNzgsImV4cCI6MjA4MjU4ODM3OH0.GTaIF41veNzl3X29cC9VjEj7uaNK0Ej9s02vZ59HWxE";
@@ -57,6 +57,30 @@ async function main() {
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}/index.html`, html);
   }
-  console.log(`prerender: wrote homepage + ${posts.length} articles`);
+
+  // Hub pages: distinct title/description/canonical + crawlable links,
+  // so /blog and hubs are not just copies of the homepage shell.
+  const articleLinks = posts.map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join("");
+  const roomLinks = ["living-room","bedroom","kitchen","bathroom","dining","home-office","entryway","small-spaces","outdoor"]
+    .map((s) => `<li><a href="/rooms/${s}">${s.replace(/-/g, " ")}</a></li>`).join("");
+  const styleLinks = ["modern","minimalist","japandi","scandinavian","organic-modern","contemporary","traditional","quiet-luxury","warm-minimalism"]
+    .map((s) => `<li><a href="/style-guides/${s}">${s.replace(/-/g, " ")}</a></li>`).join("");
+  const hubs = [
+    { path: "blog", title: "Home Decor Ideas & Room Styling Guides | Isabelle Hart Interiors", desc: "Home decor ideas, room-by-room styling guides, and interior design tips from the Isabelle Hart Interiors journal.", body: `<h1>The Journal</h1><p>Home decor ideas, room-by-room styling guides, and interior design tips.</p><ul>${articleLinks}</ul>` },
+    { path: "decor-ideas", title: "Decor Ideas | Isabelle Hart Interiors", desc: "Practical, beautiful decor ideas for making your home feel more like your own.", body: `<h1>Decor Ideas</h1><p>Practical, beautiful ideas for making your home feel more like your own.</p><ul>${articleLinks}</ul>` },
+    { path: "rooms", title: "Rooms | Isabelle Hart Interiors", desc: "An organized library of inspiration, layouts, and decorating guidance for every room.", body: `<h1>Rooms</h1><p>Inspiration, layouts, and decorating guidance for every room.</p><ul>${roomLinks}</ul><ul>${articleLinks}</ul>` },
+    { path: "style-guides", title: "Style Guides | Isabelle Hart Interiors", desc: "A considered guide to the interior styles, materials, and moods worth bringing home.", body: `<h1>Style Guides</h1><p>The interior styles, materials, and moods worth bringing home.</p><ul>${styleLinks}</ul><ul>${articleLinks}</ul>` },
+    { path: "shop-my-finds", title: "Shop My Finds | Isabelle Hart Interiors", desc: "A thoughtfully edited directory of useful, beautiful pieces for the rooms you live in.", body: `<h1>Shop My Finds</h1><p>A thoughtfully edited directory of useful, beautiful pieces for the rooms you live in.</p><p><a href="/shop">Browse all finds</a></p><ul>${articleLinks}</ul>` },
+    { path: "inspiration", title: "Inspiration | Isabelle Hart Interiors", desc: "Interior inspiration, room ideas, and styling details for a home with warmth and character.", body: `<h1>Inspiration</h1><p>Interior inspiration and room ideas for a home with warmth and character.</p><ul>${articleLinks}</ul>` },
+  ];
+  for (const hub of hubs) {
+    const url = `${SITE}/${hub.path}`;
+    let html = setHead(shell, { title: hub.title, desc: hub.desc, url, type: "website" });
+    html = html.replace('<div id="root"></div>', `<div id="root"><main>${hub.body}</main></div>`);
+    const dir = resolve(`dist/${hub.path}`);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(`${dir}/index.html`, html);
+  }
+  console.log(`prerender: wrote homepage + ${posts.length} articles + ${hubs.length} hubs`);
 }
 main().catch((e) => console.warn("prerender failed", e));

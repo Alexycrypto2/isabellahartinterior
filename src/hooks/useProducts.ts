@@ -142,10 +142,23 @@ export const useProductBySlug = (slug: string) => {
         .select('*')
         .eq('slug', slug)
         .eq('is_active', true)
-        .single();
-      
+        .maybeSingle();
+
       if (error) throw error;
-      return data as Product;
+      if (data) return data as Product;
+
+      // Clean-slug fallback: some legacy product slugs contain spaces/caps;
+      // canonical URLs are slugified, so match against slugified DB slugs.
+      const slugify = (s: string) =>
+        s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      const { data: all, error: allError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_active', true);
+      if (allError) throw allError;
+      const match = (all || []).find((p) => slugify(p.slug) === slugify(slug));
+      if (!match) throw new Error("Product not found");
+      return match as Product;
     },
     enabled: !!slug,
   });

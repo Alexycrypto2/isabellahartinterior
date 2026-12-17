@@ -1,5 +1,20 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/shop/Utopia%20Bedding%20Throw%20Pillows",
+      "destination": "/shop/utopia-bedding-throw-pillows",
+      "permanent": true
+    },
+    {
+      "source": "/shop/Slim%20Black%20Frame%20Full%20Length%20Floor%20Mirror",
+      "destination": "/shop/slim-black-frame-full-length-floor-mirror",
+      "permanent": true
+    }
   ]
 }

@@ -1,6 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SITE_URL = "https://isabellehartinteriors.com";
+const SITE_URL = "https://www.isabellehartinteriors.com";
+
+// Clean URL slug: lowercase, spaces/punctuation -> single hyphens
+const slugify = (s: string) =>
+  String(s ?? "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,7 +66,7 @@ Deno.serve(async (req) => {
     if (posts) {
       for (const post of posts) {
         urls.push(`  <url>
-    <loc>${SITE_URL}/blog/${post.slug}</loc>
+    <loc>${SITE_URL}/blog/${slugify(post.slug)}</loc>
     <lastmod>${new Date(post.updated_at).toISOString().split("T")[0]}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -74,7 +78,7 @@ Deno.serve(async (req) => {
     if (products) {
       for (const product of products) {
         urls.push(`  <url>
-    <loc>${SITE_URL}/shop/${product.slug}</loc>
+    <loc>${SITE_URL}/shop/${slugify(product.slug)}</loc>
     <lastmod>${new Date(product.updated_at).toISOString().split("T")[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
