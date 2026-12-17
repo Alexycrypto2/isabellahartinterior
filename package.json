@@ -4,11 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "bun ./scripts/generate-sitemap.ts",
+    "predev": "bun ./scripts/write-icons.mjs && bun ./scripts/generate-sitemap.ts",
     "dev": "vite",
-    "prebuild": "bun ./scripts/generate-sitemap.ts || true",
+    "prebuild": "bun ./scripts/write-icons.mjs && (bun ./scripts/generate-sitemap.ts || true)",
     "build": "vite build",
-    "postbuild": "bun ./scripts/prerender.ts || true",
+    "postbuild": "bun ./scripts/write-icons.mjs dist && (bun ./scripts/prerender.ts || true)",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview"

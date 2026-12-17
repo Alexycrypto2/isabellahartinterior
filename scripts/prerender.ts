@@ -24,7 +24,12 @@ function setHead(html: string, t: { title: string; desc: string; url: string; im
     .replace(/<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${esc(t.title)}" />`)
     .replace(/<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${esc(t.desc)}" />`);
   let extra = "";
-  if (t.image) extra += `<meta property="og:image" content="${esc(t.image)}" /><meta name="twitter:image" content="${esc(t.image)}" />`;
+  if (t.image) {
+    // Replace the branded default share image with the article's own image.
+    out = out
+      .replace(/<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${esc(t.image)}" />`)
+      .replace(/<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${esc(t.image)}" />`);
+  }
   if (t.jsonLd) extra += `<script type="application/ld+json">${JSON.stringify(t.jsonLd).replace(/</g, "\\u003c")}</script>`;
   return out.replace("</head>", `${extra}</head>`);
 }
