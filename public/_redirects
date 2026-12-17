@@ -1,1 +1,4 @@
+# Legacy messy product slugs -> clean canonical slugs
+/shop/Utopia%20Bedding%20Throw%20Pillows  /shop/utopia-bedding-throw-pillows  301
+/shop/Slim%20Black%20Frame%20Full%20Length%20Floor%20Mirror  /shop/slim-black-frame-full-length-floor-mirror  301
 /*    /index.html   200

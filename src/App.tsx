@@ -11,7 +11,6 @@ import { CartProvider } from "@/hooks/useCart";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedAdminRoute from "@/components/ProtectedAdminRoute";
 import DeveloperPanel from './pages/DeveloperPanel';
-import { EmailCapturePopup } from "@/components/EmailCapturePopup";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
@@ -122,7 +121,7 @@ const AnimatedRoutes = () => {
           <Route path="/shipping-policy" element={<ShippingPolicy />} />
           <Route path="/returns-policy" element={<ReturnsPolicy />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/developer" element={<DeveloperPanel />} />
+          <Route path="/developer" element={<ProtectedAdminRoute><DeveloperPanel /></ProtectedAdminRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

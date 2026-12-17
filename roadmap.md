@@ -1,16 +1,16 @@
 # Master Fix List
 
 ## 1. Authentication & Custom Domain (top priority)
-- [ ] Add `PASSWORD_RECOVERY` event listener in AuthContext.tsx so reset links always route to `/reset-password`
-- [ ] Update `public/sitemap.xml`, `robots.txt`, and dynamic sitemap function to `https://isabellehartinteriors.com`
+- [x] Add `PASSWORD_RECOVERY` event listener in AuthContext.tsx so reset links always route to `/reset-password`
+- [x] Update `public/sitemap.xml`, `robots.txt`, and dynamic sitemap function to the canonical host `https://www.isabellehartinteriors.com` (apex 301s to www on Netlify)
 - [ ] (User-side) Add custom domains to backend Auth Redirect URLs + set Site URL (instructions given)
 
 ## 2. Homepage fixes (rated 7.5/10)
-- [ ] Fix Rooms grid gap: 6 cards in 4-col grid leaves 2 empty slots — use 3 cols or add "View all rooms" tile
-- [ ] Resolve duplicate email capture: "Free Design Guide" popup overlaps Sunday Letter signup + footer; disable popup for now
+- [x] Fix Rooms grid gap: 6 cards in 4-col grid leaves 2 empty slots — use 3 cols or add "View all rooms" tile
+- [x] Resolve duplicate email capture: "Free Design Guide" popup overlaps Sunday Letter signup + footer; disable popup for now
 - [ ] Replace/regenerate first story image (busy orange fall collage) to match calm editorial palette
-- [ ] Add keyword-bearing supporting line for SEO (e.g. "Home decor ideas, room-by-room styling guides, and interior design tips")
-- [ ] Fix "Inside this issue" teasers: link to real articles or retitle as section links
+- [x] Add keyword-bearing supporting line for SEO (e.g. "Home decor ideas, room-by-room styling guides, and interior design tips")
+- [x] Fix "Inside this issue" teasers: link to real articles or retitle as section links
 
 ## 3. Blog upgrades
 - [x] AI writer hardening: 1,800+ word floor, 250+ words per chapter, auto re-try under 1,200 words

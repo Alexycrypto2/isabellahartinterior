@@ -151,7 +151,7 @@ const SeoDoctor = ({ input, onTreat }: Props) => {
         body: {
           keyword,
           title: input.metaTitle || input.title,
-          url: `https://isabellehartinteriors.com/blog/${input.slug}`,
+          url: `https://www.isabellehartinteriors.com/blog/${input.slug}`,
           excerpt: input.metaDescription || input.excerpt,
           wordCount: (input.content || "").replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length,
         },
