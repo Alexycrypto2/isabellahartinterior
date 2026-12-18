@@ -404,7 +404,7 @@
     font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1;
     margin-top: 2.6em; padding-top: 1.2em; border-top: 1px solid hsl(var(--border));
   }
-  .editorial-article h3 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 1.5rem; }
+  .editorial-article h3 { font-family: 'Instrument Serif', serif; font-weight: 700; font-size: 1.65rem; line-height: 1.25; margin-top: 1.8em; margin-bottom: 0.6em; }
   .editorial-article p, .editorial-article li { line-height: 1.8; }
   .editorial-article blockquote {
     border-left: 2px solid hsl(var(--accent)); font-family: 'Instrument Serif', serif;
@@ -419,14 +419,14 @@
   .editorial-article ul, .editorial-article ol { margin: 0 0 1.25em; }
   .editorial-article .blog-toc { margin: 2em 0; padding: 1.25em; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
   .editorial-article .blog-toc a { text-decoration: none; font-size: 0.95rem; }
-  /* Quick answer (featured snippet) — first paragraph styled as an editorial card */
+  /* Disclosure — first paragraph styled as an editorial card */
   .editorial-article > p:first-of-type {
     padding: 1.25em 1.4em; margin-bottom: 2em;
     background: hsl(var(--secondary)); border-left: 3px solid hsl(var(--accent));
     font-size: 1.08em;
   }
   .editorial-article > p:first-of-type::before {
-    content: "The short answer"; display: block; margin-bottom: 0.5em;
+    content: "Disclosure"; display: block; margin-bottom: 0.5em;
     font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
   }
   .editorial-article > p:first-of-type::first-letter { float: none; font-size: inherit; padding: 0; line-height: inherit; color: inherit; font-family: inherit; }
