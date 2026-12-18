@@ -156,7 +156,7 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopT
         </h3>
       </div>
       <p className="text-sm text-muted-foreground mb-5">
-        Pieces that match this guide, gathered in one place.
+        Similar pieces that match this guide, gathered in one place.
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
