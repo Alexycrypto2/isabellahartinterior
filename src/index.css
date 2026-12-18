@@ -472,4 +472,42 @@
   .editorial-article table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
   .editorial-article th { text-align: left; border-bottom: 1px solid hsl(var(--accent) / 0.5); padding: 0.6em; font-weight: 500; }
   .editorial-article td { border-bottom: 1px solid hsl(var(--border)); padding: 0.6em; vertical-align: top; }
+  /* Keep Reading — heading and list joined as one premium editorial card */
+  .editorial-article > h2.keep-reading-title {
+    margin: 3em 0 0 !important; padding: 1.35rem 1.6rem 0.35rem !important;
+    border: 1px solid hsl(var(--accent) / 0.45); border-bottom: none;
+    background: hsl(var(--secondary)); font-size: clamp(1.9rem, 5vw, 2.35rem);
+  }
+  .editorial-article > h2.keep-reading-title::before {
+    content: "Continue exploring"; display: block; margin-bottom: 0.45rem;
+    font-family: 'Work Sans', sans-serif; font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
+  }
+  .editorial-article > ul.keep-reading-list {
+    margin: 0 0 2.5em !important; padding: 0.55rem 1.6rem 1.35rem !important;
+    border: 1px solid hsl(var(--accent) / 0.45); border-top: none;
+    background: hsl(var(--secondary)); list-style: none !important;
+  }
+  .editorial-article > ul.keep-reading-list > li {
+    margin: 0 !important; padding: 0.95rem 0 0.95rem 1.15rem !important;
+    position: relative; border-top: 1px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground)); line-height: 1.65;
+  }
+  .editorial-article > ul.keep-reading-list > li::before {
+    content: ""; position: absolute; left: 0; top: 1.55rem;
+    width: 0.42rem; height: 0.42rem; transform: rotate(45deg);
+    background: hsl(var(--accent));
+  }
+  .editorial-article > ul.keep-reading-list a {
+    font-family: 'Instrument Serif', serif; font-size: 1.28rem; font-weight: 700;
+    line-height: 1.25; color: hsl(var(--foreground)) !important;
+    text-decoration: none !important; text-underline-offset: 4px;
+  }
+  .editorial-article > ul.keep-reading-list a:hover {
+    color: hsl(var(--accent)) !important; text-decoration: underline !important;
+  }
+  @media (max-width: 640px) {
+    .editorial-article > h2.keep-reading-title { padding: 1.15rem 1.15rem 0.3rem !important; }
+    .editorial-article > ul.keep-reading-list { padding: 0.45rem 1.15rem 1.1rem !important; }
+  }
 }
