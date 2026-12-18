@@ -128,17 +128,44 @@ const BlogPost = () => {
       })
       .replace(/<img /g, '<img loading="lazy" ');
 
-    // Tag the actual Keep Reading section so it can be styled as one
-    // premium card without affecting any other final heading/list.
+    // Tag Keep Reading and FAQ sections so each can be styled as one
+    // premium card. Editors may store their rows as a list, paragraphs,
+    // or a mixture, so tag every sibling until the next H2.
     if (typeof DOMParser === 'undefined') return rendered;
     const doc = new DOMParser().parseFromString(rendered, 'text/html');
-    const heading = Array.from(doc.querySelectorAll('h2')).find(
-      (item) => item.textContent?.trim().toLowerCase() === 'keep reading'
-    );
-    const list = heading?.nextElementSibling;
-    if (!heading || list?.tagName !== 'UL') return rendered;
-    heading.classList.add('keep-reading-title');
-    list.classList.add('keep-reading-list');
+    const normalizeHeading = (value: string | null) =>
+      (value ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const tagSection = (
+      headingText: string,
+      titleClass: string,
+      itemClass: string,
+      lastClass: string,
+    ) => {
+      const heading = Array.from(doc.querySelectorAll('h2')).find(
+        (item) => normalizeHeading(item.textContent) === headingText,
+      );
+      if (!heading) return;
+      const items: Element[] = [];
+      let sibling = heading.nextElementSibling;
+      while (sibling && sibling.tagName !== 'H2') {
+        if ((sibling.textContent ?? '').trim() || sibling.querySelector('img')) {
+          items.push(sibling);
+        }
+        sibling = sibling.nextElementSibling;
+      }
+      if (!items.length) return;
+      heading.classList.add(titleClass);
+      items.forEach((item, index) => {
+        item.classList.add(itemClass);
+        if (item.tagName === 'UL' || item.tagName === 'OL') {
+          item.classList.add(`${itemClass}-list`);
+        }
+        if (item.tagName === 'H3') item.classList.add(`${itemClass}-question`);
+        if (index === items.length - 1) item.classList.add(lastClass);
+      });
+    };
+    tagSection('keep reading', 'keep-reading-title', 'keep-reading-item', 'keep-reading-item-last');
+    tagSection('frequently asked questions', 'faq-title', 'faq-section-item', 'faq-section-item-last');
     return doc.body.innerHTML;
   };
 

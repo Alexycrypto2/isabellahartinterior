@@ -472,7 +472,8 @@
   .editorial-article table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
   .editorial-article th { text-align: left; border-bottom: 1px solid hsl(var(--accent) / 0.5); padding: 0.6em; font-weight: 500; }
   .editorial-article td { border-bottom: 1px solid hsl(var(--border)); padding: 0.6em; vertical-align: top; }
-  /* Keep Reading — heading and list joined as one premium editorial card */
+  /* Keep Reading — heading and every following row joined as one premium card,
+     whether the editor stored rows as ul, ol, paragraphs, or mixed siblings. */
   .editorial-article > h2.keep-reading-title {
     margin: 3em 0 0 !important; padding: 1.35rem 1.6rem 0.35rem !important;
     border: 1px solid hsl(var(--accent) / 0.45); border-bottom: none;
@@ -483,31 +484,83 @@
     font-family: 'Work Sans', sans-serif; font-size: 0.7rem; font-weight: 600;
     letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
   }
-  .editorial-article > ul.keep-reading-list {
-    margin: 0 0 2.5em !important; padding: 0.55rem 1.6rem 1.35rem !important;
-    border: 1px solid hsl(var(--accent) / 0.45); border-top: none;
-    background: hsl(var(--secondary)); list-style: none !important;
+  .editorial-article > .keep-reading-item {
+    margin: 0 !important; padding: 0.95rem 1.6rem 0.95rem 2.75rem !important;
+    position: relative; border-left: 1px solid hsl(var(--accent) / 0.45);
+    border-right: 1px solid hsl(var(--accent) / 0.45);
+    background: hsl(var(--secondary)); color: hsl(var(--muted-foreground)); line-height: 1.65;
   }
-  .editorial-article > ul.keep-reading-list > li {
+  .editorial-article > .keep-reading-item::before {
+    content: ""; position: absolute; left: 1.6rem; top: 1.55rem;
+    width: 0.42rem; height: 0.42rem; transform: rotate(45deg);
+    background: hsl(var(--accent));
+  }
+  .editorial-article > .keep-reading-item-list {
+    padding: 0.2rem 1.6rem 0.55rem !important; list-style: none !important;
+  }
+  .editorial-article > .keep-reading-item-list::before { content: none; }
+  .editorial-article > .keep-reading-item-list > li {
     margin: 0 !important; padding: 0.95rem 0 0.95rem 1.15rem !important;
     position: relative; border-top: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground)); line-height: 1.65;
   }
-  .editorial-article > ul.keep-reading-list > li::before {
+  .editorial-article > .keep-reading-item-list > li::before {
     content: ""; position: absolute; left: 0; top: 1.55rem;
     width: 0.42rem; height: 0.42rem; transform: rotate(45deg);
     background: hsl(var(--accent));
   }
-  .editorial-article > ul.keep-reading-list a {
+  .editorial-article > .keep-reading-item:not(.keep-reading-item-list) {
+    border-top: 1px solid hsl(var(--border));
+  }
+  .editorial-article > .keep-reading-item-last {
+    margin-bottom: 2.5em !important; padding-bottom: 1.35rem !important;
+    border-bottom: 1px solid hsl(var(--accent) / 0.45);
+  }
+  .editorial-article > .keep-reading-item a {
     font-family: 'Instrument Serif', serif; font-size: 1.28rem; font-weight: 700;
     line-height: 1.25; color: hsl(var(--foreground)) !important;
     text-decoration: none !important; text-underline-offset: 4px;
   }
-  .editorial-article > ul.keep-reading-list a:hover {
+  .editorial-article > .keep-reading-item a:hover {
     color: hsl(var(--accent)) !important; text-decoration: underline !important;
   }
+  /* FAQ — elegant joined card rows for h3 questions and paragraph answers. */
+  .editorial-article > h2.faq-title {
+    margin: 3em 0 0 !important; padding: 1.35rem 1.6rem 0.35rem !important;
+    border: 1px solid hsl(var(--accent) / 0.45); border-bottom: none;
+    background: hsl(var(--card)); font-size: clamp(1.9rem, 5vw, 2.35rem);
+  }
+  .editorial-article > h2.faq-title::before {
+    content: "Answers"; display: block; margin-bottom: 0.45rem;
+    font-family: 'Work Sans', sans-serif; font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
+  }
+  .editorial-article > .faq-section-item {
+    margin: 0 !important; padding: 0 1.6rem !important;
+    border-left: 1px solid hsl(var(--accent) / 0.45);
+    border-right: 1px solid hsl(var(--accent) / 0.45);
+    background: hsl(var(--card)); color: hsl(var(--muted-foreground)); line-height: 1.75;
+  }
+  .editorial-article > h3.faq-section-item-question,
+  .editorial-article > .faq-section-item h3 {
+    margin: 0 !important; padding: 1.25rem 0 0.45rem !important;
+    border-top: 1px solid hsl(var(--border));
+    font-family: 'Instrument Serif', serif; font-size: 1.45rem; font-weight: 700;
+    line-height: 1.25; color: hsl(var(--foreground));
+  }
+  .editorial-article > p.faq-section-item { padding-bottom: 1.25rem !important; }
+  .editorial-article > .faq-section-item p { margin: 0 0 1.25rem !important; color: hsl(var(--muted-foreground)); }
+  .editorial-article > .faq-section-item-last {
+    margin-bottom: 2.5em !important; padding-bottom: 0.4rem !important;
+    border-bottom: 1px solid hsl(var(--accent) / 0.45);
+  }
   @media (max-width: 640px) {
-    .editorial-article > h2.keep-reading-title { padding: 1.15rem 1.15rem 0.3rem !important; }
-    .editorial-article > ul.keep-reading-list { padding: 0.45rem 1.15rem 1.1rem !important; }
+    .editorial-article > h2.keep-reading-title,
+    .editorial-article > h2.faq-title { padding: 1.15rem 1.15rem 0.3rem !important; }
+    .editorial-article > .keep-reading-item { padding: 0.9rem 1.15rem 0.9rem 2.3rem !important; }
+    .editorial-article > .keep-reading-item::before { left: 1.15rem; }
+    .editorial-article > .keep-reading-item-list { padding: 0.2rem 1.15rem 0.45rem !important; }
+    .editorial-article > .faq-section-item { padding-left: 1.15rem !important; padding-right: 1.15rem !important; }
+    .editorial-article > h3.faq-section-item-question { font-size: 1.32rem; }
   }
 }
