@@ -122,11 +122,24 @@ const BlogPost = () => {
       ALLOWED_TAGS: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'br', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'img', 'blockquote', 'div', 'span', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'figure', 'figcaption'],
       ALLOWED_ATTR: ['href', 'src', 'alt', 'class', 'target', 'rel', 'style', 'loading', 'id'],
     });
-    return sanitized
+    const rendered = sanitized
       .replace(/src="(\/?(src\/assets\/[^"]+))"/g, (_match, path) => {
         return `src="${resolveImageUrl(path)}"`;
       })
       .replace(/<img /g, '<img loading="lazy" ');
+
+    // Tag the actual Keep Reading section so it can be styled as one
+    // premium card without affecting any other final heading/list.
+    if (typeof DOMParser === 'undefined') return rendered;
+    const doc = new DOMParser().parseFromString(rendered, 'text/html');
+    const heading = Array.from(doc.querySelectorAll('h2')).find(
+      (item) => item.textContent?.trim().toLowerCase() === 'keep reading'
+    );
+    const list = heading?.nextElementSibling;
+    if (!heading || list?.tagName !== 'UL') return rendered;
+    heading.classList.add('keep-reading-title');
+    list.classList.add('keep-reading-list');
+    return doc.body.innerHTML;
   };
 
   const relatedPosts = (() => {
