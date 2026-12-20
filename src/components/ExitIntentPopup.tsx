@@ -16,13 +16,13 @@ const ICON_MAP: Record<string, typeof Gift> = {
 };
 
 const DEFAULTS = {
-  title: "Wait! Don't Leave Yet",
-  description: 'Get our <strong>Free Room Styling Guide</strong> — packed with pro tips to transform any space into a magazine-worthy room.',
-  button_text: 'Get My Free Guide',
+  title: 'The Sunday Letter is launching soon',
+  description: 'Join the list for <strong>home ideas and updates</strong> when the Sunday Letter launches.',
+  button_text: 'Join the list',
   placeholder: 'Enter your email address',
-  disclaimer: 'No spam, ever. Unsubscribe anytime.',
+  disclaimer: 'No spam. We will only email when the Sunday Letter launches.',
   enabled: true,
-  icon: 'Gift',
+  icon: 'Bell',
   gradient_from: '#8B5CF6',
   gradient_to: '#D946EF',
 };
@@ -45,12 +45,15 @@ export default function ExitIntentPopup() {
 
   const settings = (popupSettings?.value || {}) as Record<string, any>;
 
+  // Email sending is not live yet, so stored popup copy must not promise a
+  // guide, inbox delivery, or unsubscribe link. Keep the form storing emails
+  // and force honest launch copy until sending is verified end to end.
   const baseConfig = {
-    title: settings.title || DEFAULTS.title,
-    description: settings.description || DEFAULTS.description,
-    button_text: settings.button_text || DEFAULTS.button_text,
+    title: DEFAULTS.title,
+    description: DEFAULTS.description,
+    button_text: DEFAULTS.button_text,
     placeholder: settings.placeholder || DEFAULTS.placeholder,
-    disclaimer: settings.disclaimer || DEFAULTS.disclaimer,
+    disclaimer: DEFAULTS.disclaimer,
     enabled: settings.enabled ?? DEFAULTS.enabled,
     icon: settings.icon || DEFAULTS.icon,
     gradient_from: settings.gradient_from || DEFAULTS.gradient_from,
@@ -95,12 +98,7 @@ export default function ExitIntentPopup() {
   }, [baseConfig.ab_enabled, baseConfig.variants]);
 
   // Merge variant overrides into config
-  const config = {
-    ...baseConfig,
-    title: selectedVariant?.title || baseConfig.title,
-    description: selectedVariant?.description || baseConfig.description,
-    button_text: selectedVariant?.button_text || baseConfig.button_text,
-  };
+  const config = { ...baseConfig };
 
   const variantId = selectedVariant?.id || 'control';
 
@@ -178,7 +176,7 @@ export default function ExitIntentPopup() {
         }
       } else {
         await trackEvent('exit_intent_converted', variantId);
-        toast({ title: 'Success!', description: 'Check your inbox for the free styling guide!' });
+        toast({ title: 'You are on the list', description: 'We will email you when the Sunday Letter launches.' });
       }
 
       setIsOpen(false);

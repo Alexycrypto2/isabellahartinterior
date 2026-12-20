@@ -114,11 +114,11 @@ const AdminSettings = () => {
   const [digestEmail, setDigestEmail] = useState('');
 
   // Exit intent popup settings
-  const [exitTitle, setExitTitle] = useState("Wait! Don't Leave Yet");
-  const [exitDescription, setExitDescription] = useState('Get our <strong>Free Room Styling Guide</strong> — packed with pro tips to transform any space into a magazine-worthy room.');
-  const [exitButtonText, setExitButtonText] = useState('Get My Free Guide');
+  const [exitTitle, setExitTitle] = useState("The Sunday Letter is launching soon");
+  const [exitDescription, setExitDescription] = useState('Join the list for <strong>home ideas and updates</strong> when the Sunday Letter launches.');
+  const [exitButtonText, setExitButtonText] = useState('Join the list');
   const [exitPlaceholder, setExitPlaceholder] = useState('Enter your email address');
-  const [exitDisclaimer, setExitDisclaimer] = useState('No spam, ever. Unsubscribe anytime.');
+  const [exitDisclaimer, setExitDisclaimer] = useState('No spam. We will only email when the Sunday Letter launches.');
   const [exitEnabled, setExitEnabled] = useState(true);
   const [exitIcon, setExitIcon] = useState('Gift');
   const [exitGradientFrom, setExitGradientFrom] = useState('#8B5CF6');
@@ -234,11 +234,11 @@ const AdminSettings = () => {
 
       // Exit intent popup
       const exitPopup = getSetting('exit_intent_popup') as Record<string, any>;
-      setExitTitle(exitPopup.title || "Wait! Don't Leave Yet");
-      setExitDescription(exitPopup.description || 'Get our <strong>Free Room Styling Guide</strong> — packed with pro tips to transform any space into a magazine-worthy room.');
-      setExitButtonText(exitPopup.button_text || 'Get My Free Guide');
+      setExitTitle(exitPopup.title || "The Sunday Letter is launching soon");
+      setExitDescription(exitPopup.description || 'Join the list for <strong>home ideas and updates</strong> when the Sunday Letter launches.');
+      setExitButtonText(exitPopup.button_text || 'Join the list');
       setExitPlaceholder(exitPopup.placeholder || 'Enter your email address');
-      setExitDisclaimer(exitPopup.disclaimer || 'No spam, ever. Unsubscribe anytime.');
+      setExitDisclaimer(exitPopup.disclaimer || 'No spam. We will only email when the Sunday Letter launches.');
       setExitEnabled(exitPopup.enabled ?? true);
       setExitIcon(exitPopup.icon || 'Gift');
       setExitGradientFrom(exitPopup.gradient_from || '#8B5CF6');
@@ -1507,12 +1507,12 @@ const AdminSettings = () => {
 
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Title</Label>
-                    <Input value={exitTitle} onChange={(e) => setExitTitle(e.target.value)} placeholder="Wait! Don't Leave Yet" />
+                    <Input value={exitTitle} onChange={(e) => setExitTitle(e.target.value)} placeholder="The Sunday Letter is launching soon" />
                   </div>
 
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Description</Label>
-                    <Textarea value={exitDescription} onChange={(e) => setExitDescription(e.target.value)} placeholder="Get our Free Room Styling Guide..." rows={3} />
+                    <Textarea value={exitDescription} onChange={(e) => setExitDescription(e.target.value)} placeholder="Join the list for home ideas and updates..." rows={3} />
                     <p className="text-xs text-muted-foreground">You can use &lt;strong&gt;bold text&lt;/strong&gt; for emphasis</p>
                   </div>
 
@@ -1523,12 +1523,12 @@ const AdminSettings = () => {
 
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Button Text</Label>
-                    <Input value={exitButtonText} onChange={(e) => setExitButtonText(e.target.value)} placeholder="Get My Free Guide" />
+                    <Input value={exitButtonText} onChange={(e) => setExitButtonText(e.target.value)} placeholder="Join the list" />
                   </div>
 
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Disclaimer Text</Label>
-                    <Input value={exitDisclaimer} onChange={(e) => setExitDisclaimer(e.target.value)} placeholder="No spam, ever. Unsubscribe anytime." />
+                    <Input value={exitDisclaimer} onChange={(e) => setExitDisclaimer(e.target.value)} placeholder="No spam. We will only email when the Sunday Letter launches." />
                   </div>
 
                   {/* Icon Selector */}
