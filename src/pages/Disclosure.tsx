@@ -34,7 +34,7 @@ const Disclosure = () => {
                 
                 <ul className="space-y-3 list-disc pl-6">
                   <li>
-                    <strong className="text-foreground">We only recommend products we believe in.</strong> Every item on Isabelle Hart Interiors is handpicked based on quality, design, value, and customer reviews.
+                    <strong className="text-foreground">We only recommend products we believe in.</strong> Every item on Isabelle Hart Interiors is chosen to match the room, palette and measurements in the guide it appears in.
                   </li>
                   <li>
                     <strong className="text-foreground">Our opinions are our own.</strong> Affiliate commissions do not influence our product selections or recommendations.
@@ -49,7 +49,18 @@ const Disclosure = () => {
                 </h2>
                 
                 <p>
-                  Product prices and availability are accurate as of the date/time indicated and are subject to change. Any price and availability information displayed on Amazon at the time of purchase will apply to the purchase of that product.
+                  We do not print product prices or ratings in our guides, because they change
+                  often and a stale number helps no one. Room images are editorial inspiration
+                  showing palette and layout, not photographs of the exact products linked;
+                  Shop the Look gathers similar pieces that match each guide. The price and
+                  availability shown on Amazon at the time of purchase are the ones that apply.
+                </p>
+                <p>
+                  Isabelle Hart Interiors is an AI-assisted editorial journal. Digital tools,
+                  including AI, help with research, drafting and illustration, and every guide
+                  is edited to our standard before publishing: title promises match the article,
+                  counts are exact, and nothing — prices, reviews or results — is invented.
+                  Read more on our <a href="/about" className="text-primary hover:underline">About page</a>.
                 </p>
                 
                 <h2 className="font-display text-2xl font-medium text-foreground mt-10 mb-4">
