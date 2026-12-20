@@ -1,7 +1,6 @@
 import { ExternalLink, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { products, Product } from "@/data/products";
-import StarRating from "@/components/StarRating";
 import PinterestSaveButton from "@/components/PinterestSaveButton";
 import { Link } from "react-router-dom";
 import { withUtm } from "@/lib/utm";
@@ -59,9 +58,8 @@ const ShopTheLook = ({ productIds, title = "Shop the Look on Amazon" }: ShopTheL
                 <div className="absolute top-3 right-3 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
                   <PinterestSaveButton
                     imageUrl={product.image}
-                    description={`${product.name} - ${product.price}`}
+                    description={product.name}
                     url={window.location.origin + `/shop?product=${product.id}`}
-                    price={product.price}
                     isBestseller={product.badge === 'Bestseller' || product.badge === 'Top Pick'}
                     isOnSale={product.badge === 'Sale'}
                   />
@@ -74,24 +72,8 @@ const ShopTheLook = ({ productIds, title = "Shop the Look on Amazon" }: ShopTheL
                   {product.name}
                 </h3>
                 
-                <StarRating 
-                  rating={product.rating} 
-                  reviews={product.reviews}
-                  size="sm"
-                  className="mb-2"
-                />
-                
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-semibold text-foreground">
-                      {product.price}
-                    </span>
-                    {product.originalPrice && (
-                      <span className="text-sm text-muted-foreground line-through">
-                        {product.originalPrice}
-                      </span>
-                    )}
-                  </div>
+                  <span className="text-sm font-medium text-accent">Check price on Amazon</span>
                   
                   <Button 
                     size="sm"
@@ -101,7 +83,7 @@ const ShopTheLook = ({ productIds, title = "Shop the Look on Amazon" }: ShopTheL
                     <a 
                       href={withUtm(product.affiliateUrl, "blog", "shop-the-look")}
                       target="_blank"
-                      rel="noopener noreferrer nofollow"
+                      rel="sponsored nofollow noopener noreferrer"
                     >
                       Shop
                       <ExternalLink className="ml-1 w-3 h-3" />

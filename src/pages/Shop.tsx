@@ -10,7 +10,6 @@ import ProductQuickView from "@/components/ProductQuickView";
 import { useActiveProducts, useProductCategories, useProductCategoryAssignments, Product } from "@/hooks/useProducts";
 import JsonLd from "@/components/JsonLd";
 import { ExternalLink, SlidersHorizontal, X, ShoppingCart, Eye } from "lucide-react";
-import ProductReviewForm from "@/components/ProductReviewForm";
 import shopHeroDefault from "@/assets/shop-hero.jpg";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
@@ -109,17 +108,8 @@ const Shop = () => {
     }
     
     switch (sortBy) {
-      case "price-low":
-        result.sort((a, b) => parseFloat(a.price.replace('$', '')) - parseFloat(b.price.replace('$', '')));
-        break;
-      case "price-high":
-        result.sort((a, b) => parseFloat(b.price.replace('$', '')) - parseFloat(a.price.replace('$', '')));
-        break;
-      case "rating":
-        result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        break;
-      case "reviews":
-        result.sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
+      case "name":
+        result.sort((a, b) => a.name.localeCompare(b.name));
         break;
       default:
         // Featured products first
@@ -136,13 +126,13 @@ const Shop = () => {
       id: product.id,
       name: product.name,
       description: product.description,
-      price: product.price,
-      originalPrice: product.original_price || undefined,
+      price: "",
+      originalPrice: undefined,
       category: product.category,
       image: resolveImageUrl(product.image_url),
       affiliateUrl: product.affiliate_url,
-      rating: product.rating || 0,
-      reviews: product.reviews || 0,
+      rating: 0,
+      reviews: 0,
       badge: product.badge || undefined,
     };
     setSelectedProduct(quickViewProduct);
@@ -161,18 +151,7 @@ const Shop = () => {
         name: product.name,
         description: product.description,
         image: resolveImageUrl(product.image_url),
-        offers: {
-          "@type": "Offer",
-          price: product.price.replace('$', ''),
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-          url: product.affiliate_url,
-        },
-        aggregateRating: product.rating ? {
-          "@type": "AggregateRating",
-          ratingValue: product.rating,
-          reviewCount: product.reviews || 0,
-        } : undefined,
+        url: `${window.location.origin}/shop/${product.slug}`,
       },
     })),
   } : null;
@@ -267,10 +246,7 @@ const Shop = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="featured">Featured</SelectItem>
-                    <SelectItem value="price-low">Price: Low to High</SelectItem>
-                    <SelectItem value="price-high">Price: High to Low</SelectItem>
-                    <SelectItem value="rating">Highest Rated</SelectItem>
-                    <SelectItem value="reviews">Most Reviews</SelectItem>
+                    <SelectItem value="name">Name A–Z</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -321,7 +297,7 @@ const Shop = () => {
                     <Link to={`/shop/${product.slug}`} className="relative aspect-square overflow-hidden block">
                       <img 
                         src={resolveImageUrl(product.image_url)} 
-                        alt={`${product.name} - ${product.category} home decor, ${product.price}${product.badge ? `, ${product.badge}` : ''}`}
+                        alt={`${product.name} - ${product.category} home decor${product.badge ? `, ${product.badge}` : ''}`}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         loading="lazy"
                       />
@@ -354,9 +330,8 @@ const Shop = () => {
                       <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
                         <PinterestSaveButton
                           imageUrl={resolveImageUrl(product.image_url)}
-                          description={`${product.name} - ${product.price}`}
+                          description={product.name}
                           url={window.location.origin + `/shop/${product.slug}`}
-                          price={product.price}
                           isBestseller={product.badge === 'Bestseller' || product.badge === 'Top Pick'}
                           isOnSale={product.badge === 'Sale'}
                         />
@@ -402,20 +377,11 @@ const Shop = () => {
                       
                       {/* Price */}
                       <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg font-semibold text-foreground">
-                            {product.price}
-                          </span>
-                          {product.original_price && (
-                            <span className="text-sm text-muted-foreground line-through">
-                              {product.original_price}
-                            </span>
-                          )}
-                        </div>
+                        <span className="text-sm font-medium text-accent">Check price on Amazon</span>
                         <a 
                           href={withUtm(product.affiliate_url, "shop", "product-grid")}
                           target="_blank"
-                          rel="noopener noreferrer nofollow"
+                          rel="sponsored nofollow noopener noreferrer"
                           className="text-accent hover:text-accent/80 transition-colors"
                           onClick={() => trackProductClick(product.id, product.name, "shop", "product-grid")}
                         >
@@ -423,12 +389,6 @@ const Shop = () => {
                         </a>
                       </div>
 
-                      {/* Review */}
-                      <ProductReviewForm
-                        productId={product.id}
-                        productRating={product.rating || 0}
-                        productReviews={product.reviews || 0}
-                      />
                     </div>
                   </article>
                 ))}

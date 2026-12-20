@@ -15,6 +15,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useToast } from '@/hooks/use-toast';
+import { amazonSearchUrl } from '@/lib/affiliate';
 import {
   TrendingUp, Sparkles, ExternalLink, Plus, RefreshCw, Flame, Pin,
   Search, SlidersHorizontal, Star, DollarSign, ArrowUpDown, LayoutGrid, List,
@@ -120,20 +121,20 @@ const AdminTrending = () => {
 
   const handleAddToShop = (product: TrendingProduct) => {
     const slug = product.product_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(product.search_query)}&tag=roomrefine-20`;
+    const amazonUrl = amazonSearchUrl(product.search_query);
     navigate('/admin/products/new', {
       state: {
         prefill: {
           name: product.product_name,
-          price: product.price_low ? `$${product.price_low}` : product.price_range.replace(/[^0-9.-]/g, '').split('-')[0] || '29.99',
-          original_price: product.price_high ? `$${product.price_high}` : '',
+          price: '',
+          original_price: '',
           category: product.category,
           slug,
           affiliate_url: amazonUrl,
           description: product.description || product.trending_reason,
           badge: 'Trending',
-          rating: product.estimated_rating?.toString() || '4.5',
-          reviews: product.estimated_reviews?.toString() || '0',
+          rating: '0',
+          reviews: '0',
           meta_title: `${product.product_name} - Best Home Decor Deal`,
           meta_description: product.description || product.trending_reason,
         },
@@ -398,9 +399,9 @@ const AdminTrending = () => {
                       Add To Shop
                     </Button>
                     <a
-                      href={`https://www.amazon.com/s?k=${encodeURIComponent(product.search_query)}&tag=roomrefine-20`}
+                      href={amazonSearchUrl(product.search_query)}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="sponsored nofollow noopener noreferrer"
                     >
                       <Button size="sm" variant="outline" className="h-9 text-xs rounded-xl px-3">
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -448,9 +449,9 @@ const AdminTrending = () => {
                             <Plus className="h-3 w-3 mr-1" />Add To Shop
                           </Button>
                           <a
-                            href={`https://www.amazon.com/s?k=${encodeURIComponent(product.search_query)}&tag=roomrefine-20`}
+                            href={amazonSearchUrl(product.search_query)}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="sponsored nofollow noopener noreferrer"
                           >
                             <Button size="sm" variant="outline" className="h-8 text-xs rounded-xl px-2.5">
                               <ExternalLink className="h-3 w-3" />

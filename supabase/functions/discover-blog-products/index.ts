@@ -174,7 +174,7 @@ Suggest 3-4 relevant Amazon products that would complement this blog post.`;
       }
 
       // Build Amazon affiliate URL
-      const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(product.amazon_search_query)}&tag=roomrefine-20`;
+      const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(product.amazon_search_query)}&tag=isabelleharti-20`;
 
       // Insert into products table as draft
       const { data: inserted, error: insertError } = await supabase
@@ -183,8 +183,7 @@ Suggest 3-4 relevant Amazon products that would complement this blog post.`;
           name: product.name,
           slug,
           description: product.description,
-          price: product.price,
-          original_price: product.original_price || null,
+          price: "",
           category: product.category,
           image_url: imageUrl || null,
           affiliate_url: amazonUrl,

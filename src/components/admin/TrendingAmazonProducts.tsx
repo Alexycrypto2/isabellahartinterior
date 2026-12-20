@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useToast } from '@/hooks/use-toast';
+import { amazonSearchUrl } from '@/lib/affiliate';
 import {
   TrendingUp, Sparkles, ShoppingBag, ExternalLink, Plus, RefreshCw, Flame, Pin,
 } from 'lucide-react';
@@ -64,20 +65,20 @@ const TrendingAmazonProducts = () => {
 
   const handleAddToShop = (product: TrendingProduct) => {
     const slug = product.product_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(product.search_query)}&tag=roomrefine-20`;
+    const amazonUrl = amazonSearchUrl(product.search_query);
     navigate('/admin/products/new', {
       state: {
         prefill: {
           name: product.product_name,
-          price: product.price_low ? `$${product.price_low}` : product.price_range.replace(/[^0-9.-]/g, '').split('-')[0] || '29.99',
-          original_price: product.price_high ? `$${product.price_high}` : '',
+          price: '',
+          original_price: '',
           category: product.category,
           slug,
           affiliate_url: amazonUrl,
           description: product.description || product.trending_reason,
           badge: 'Trending',
-          rating: product.estimated_rating?.toString() || '4.5',
-          reviews: product.estimated_reviews?.toString() || '0',
+          rating: '0',
+          reviews: '0',
           meta_title: `${product.product_name} - Best Home Decor Deal`,
           meta_description: product.description || product.trending_reason,
         },
@@ -190,9 +191,9 @@ const TrendingAmazonProducts = () => {
                         Add To Shop
                       </Button>
                       <a
-                        href={`https://www.amazon.com/s?k=${encodeURIComponent(product.search_query)}`}
+                        href={amazonSearchUrl(product.search_query)}
                         target="_blank"
-                        rel="noopener noreferrer"
+                        rel="sponsored nofollow noopener noreferrer"
                       >
                         <Button size="sm" variant="ghost" className="h-7 text-[11px] rounded-full px-2.5">
                           <ExternalLink className="h-3 w-3 mr-1" />

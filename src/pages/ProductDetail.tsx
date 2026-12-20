@@ -41,7 +41,6 @@ const ProductDetail = () => {
   const ogTitle = product ? product.name : "";
   const ogDescription = product ? product.description : "";
   const ogImage = product ? resolveImageUrl(product.image_url) : "";
-  const priceAmount = product ? product.price : "";
 
   if (isLoading) {
     return (
@@ -93,22 +92,6 @@ const ProductDetail = () => {
     description: product.description,
     image: imageUrl,
     url: productUrl,
-    offers: {
-      "@type": "Offer",
-      price: product.price.replace("$", ""),
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: product.affiliate_url,
-    },
-    ...(product.rating
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: product.rating,
-            reviewCount: product.reviews || 0,
-          },
-        }
-      : {}),
   };
 
   return (
@@ -116,22 +99,17 @@ const ProductDetail = () => {
       <div className="min-h-screen">
         <Helmet>
           <title>{ogTitle} | Isabelle Hart Interiors</title>
-          <meta property="og:type" content="product" />
+          <meta property="og:type" content="website" />
           <meta property="og:title" content={ogTitle} />
           <meta property="og:description" content={ogDescription} />
           <meta property="og:image" content={ogImage} />
           <meta property="og:url" content={window.location.href} />
           <meta property="og:site_name" content="Isabelle Hart Interiors" />
-          <meta property="og:price:amount" content={priceAmount} />
-          <meta property="og:price:currency" content="USD" />
-          <meta property="og:availability" content="in stock" />
-          <meta property="product:price:amount" content={priceAmount} />
-          <meta property="product:price:currency" content="USD" />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={ogTitle} />
           <meta name="twitter:description" content={ogDescription} />
           <meta name="twitter:image" content={ogImage} />
-          <meta name="pinterest:description" content={`${ogTitle} - ${product.price} | Shop top-rated home decor from Isabelle Hart Interiors`} />
+          <meta name="pinterest:description" content={`${ogTitle} | Shop home decor from Isabelle Hart Interiors`} />
           <meta name="description" content={ogDescription} />
         </Helmet>
         <Navigation />
@@ -174,9 +152,8 @@ const ProductDetail = () => {
               >
                 <PinterestSaveButton
                   imageUrl={imageUrl}
-                  description={`${product.name} - ${product.price}`}
+                  description={product.name}
                   url={productUrl}
-                  price={product.price}
                   isBestseller={product.badge === "Bestseller" || product.badge === "Top Pick"}
                   isOnSale={product.badge === "Sale"}
                 />
@@ -191,25 +168,8 @@ const ProductDetail = () => {
                   {product.meta_title || product.name}
                 </h1>
 
-                {/* Rating */}
-                {product.rating > 0 && (
-                  <div className="flex items-center gap-2 mb-4">
-                    <StarRating rating={product.rating} size="md" />
-                    <span className="text-sm text-muted-foreground">
-                      ({product.reviews || 0} reviews)
-                    </span>
-                  </div>
-                )}
-
                 {/* Price */}
-                <div className="flex items-center gap-3 mb-6">
-                  <span className="text-3xl font-semibold text-foreground">{product.price}</span>
-                  {product.original_price && (
-                    <span className="text-lg text-muted-foreground line-through">
-                      {product.original_price}
-                    </span>
-                  )}
-                </div>
+                <p className="text-sm font-medium text-accent mb-6">Check price on Amazon</p>
 
                 {/* Description */}
                 <p className="text-muted-foreground leading-relaxed mb-8">
@@ -227,7 +187,7 @@ const ProductDetail = () => {
                     <a
                       href={withUtm(product.affiliate_url, "product-detail", "shop-button")}
                       target="_blank"
-                      rel="noopener noreferrer nofollow"
+                      rel="sponsored nofollow noopener noreferrer"
                     >
                       <ExternalLink className="mr-2 w-4 h-4" />
                       Shop on Amazon
@@ -248,8 +208,8 @@ const ProductDetail = () => {
                 <div className="border-t border-border pt-6">
                   <ProductReviewForm
                     productId={product.id}
-                    productRating={product.rating || 0}
-                    productReviews={product.reviews || 0}
+                    productRating={0}
+                    productReviews={0}
                   />
                 </div>
               </div>
@@ -311,7 +271,6 @@ const ProductDetail = () => {
                         <div className="p-4">
                           <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{p.category}</span>
                           <h3 className="font-medium text-sm line-clamp-1 mt-1">{p.name}</h3>
-                          <span className="text-sm font-semibold mt-1 block">{p.price}</span>
                         </div>
                       </Link>
                     ))}

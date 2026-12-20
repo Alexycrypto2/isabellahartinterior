@@ -4,14 +4,14 @@
  * @param url - The base affiliate URL
  * @param source - Where on the site the link appears (e.g. "homepage", "shop", "blog")
  * @param medium - The type of placement (e.g. "featured-grid", "quick-view", "product-card")
- * @param campaign - Optional campaign name override (defaults to "roomrefine")
+ * @param campaign - Optional campaign name override (defaults to "isabellehart")
  * @returns URL with UTM params appended
  */
 export function withUtm(
   url: string,
   source: string,
   medium: string,
-  campaign = "roomrefine"
+  campaign = "isabellehart"
 ): string {
   if (!url) return url;
   try {

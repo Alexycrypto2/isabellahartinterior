@@ -9,6 +9,7 @@ import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { supabase } from '@/integrations/supabase/client';
 import { TrendingUp, Loader2, Sparkles, PenSquare, CheckCircle2, ExternalLink, Search, CalendarClock, ShoppingBag } from 'lucide-react';
 import { FORMAT_LABELS } from '@/lib/blogFormats';
+import { amazonSearchUrl } from '@/lib/affiliate';
 
 export interface ProductSeed { name: string; price_range?: string; why?: string; search_query?: string }
 
@@ -193,7 +194,7 @@ const WeeklyTrendsCard = () => {
                         <div className="rounded-lg bg-muted/40 p-2 space-y-1">
                           <p className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1"><ShoppingBag className="h-3 w-3" />Suggested products</p>
                           {trend.product_seeds.slice(0, 8).map((p, i) => (
-                            <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(p.search_query || p.name)}&tag=roomrefine-20`} target="_blank" rel="nofollow noopener noreferrer" className="flex justify-between gap-2 text-[11px] hover:text-accent">
+                            <a key={i} href={amazonSearchUrl(p.search_query || p.name)} target="_blank" rel="sponsored nofollow noopener noreferrer" className="flex justify-between gap-2 text-[11px] hover:text-accent">
                               <span className="line-clamp-1">{p.name}</span>
                               <span className="shrink-0 text-muted-foreground">{p.price_range}</span>
                             </a>

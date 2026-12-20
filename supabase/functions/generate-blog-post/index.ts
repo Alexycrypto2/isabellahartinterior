@@ -131,19 +131,17 @@ Explain your placement choice in one sentence in recommendation_reason.`;
 
     const MONEY = ["product-roundup", "buying-guide", "comparison", "gift-guide"];
     const isMoney = MONEY.includes(articleFormat);
-    const withTag = (u: string) => { try { const x = new URL(u); if (/amazon\./.test(x.hostname)) x.searchParams.set("tag", "roomrefine-20"); return x.toString(); } catch { return u; } };
+    const withTag = (u: string) => { try { const x = new URL(u); if (/amazon\./.test(x.hostname)) x.searchParams.set("tag", "isabelleharti-20"); return x.toString(); } catch { return u; } };
     const productList = (Array.isArray(products) ? products : []).slice(0, 15).map((p: any) => ({
       name: String(p.name || "").slice(0, 200),
-      price: String(p.price || "").slice(0, 40),
       image_url: String(p.image_url || ""),
       url: withTag(p.affiliate_url || `https://www.amazon.com/s?k=${encodeURIComponent(p.search_query || p.name || "")}`),
-      rating: p.rating || "",
       why: String(p.why || "").slice(0, 200),
     })).filter((p: any) => p.name);
 
     const FORMAT_BLUEPRINTS: Record<string, string> = {
       "idea-roundup": `IDEA ROUNDUP (Pinterest traffic engine): Title starts with a number ("25 Small Living Room Ideas…"). After the cheat sheet, write that many numbered ideas as H2s ("1. Idea name"). Each idea: 90-150 words — what it is, why it works, how to copy it (measurement/colour/material), plus a one-line "Steal this:" tip. Group nothing; keep it scannable. Then Mistakes + FAQ.`,
-      "product-roundup": `PRODUCT ROUNDUP (affiliate money post): Intro + "How we chose" (criteria: price, reviews, materials, size, style). Then a quick "At a glance" table (Award | Product | Price). Then one H2 per product using the PRODUCT CARD HTML below, followed by 120-200 words: who it's for, what we like, what to know, styling tip. Award badges like "Best Overall", "Best Budget", "Best for Small Spaces", "Splurge Pick". End with a buying-guide H2 (what to look for) + FAQ.`,
+      "product-roundup": `PRODUCT ROUNDUP (affiliate money post): Intro + "How we chose" (criteria: price, reviews, materials, size, style). Then a quick "At a glance" table (Award | Product). Then one H2 per product using the PRODUCT CARD HTML below, followed by 120-200 words: who it's for, what we like, what to know, styling tip. Award badges like "Best Overall", "Best Budget", "Best for Small Spaces", "Splurge Pick". End with a buying-guide H2 (what to look for) + FAQ.`,
       "room-guide": `ROOM-BY-ROOM GUIDE: Organise by zones of the room (layout, lighting, textiles, storage, decor, colour). Include a layout/measurement table (clearances in inches and cm). Designer's notes, budget tiers, renter options.`,
       "seasonal": `SEASONAL / HOLIDAY DECOR: Numbered ideas grouped by room or area (entryway, mantel, table, living room, outdoor). Include a "Timeline: when to start" box, a budget/no-buy section using things already at home, and how to transition decor after the season. Respect cultural accuracy (e.g. Ramadan, Eid, Christmas).`,
       "buying-guide": `BUYING GUIDE (How to choose X): Answer in the first 2 sentences. Include a sizing/spec cheat table (e.g. rug sizes per room, lamp heights, curtain lengths) with inches and cm, step-by-step decision process, materials compared (pros/cons table), budget tiers, mistakes. If products are supplied, add "Our top picks" using PRODUCT CARDS.`,
@@ -155,10 +153,10 @@ Explain your placement choice in one sentence in recommendation_reason.`;
     };
     const formatBlock = FORMAT_BLUEPRINTS[articleFormat] ? `\n\nARTICLE FORMAT FOR THIS POST (OVERRIDES the generic body order where they conflict; keep TOC, cheat sheet, FAQ):\n${FORMAT_BLUEPRINTS[articleFormat]}` : "";
 
-    const productBlock = isMoney ? `\n\nAFFILIATE PRODUCTS ARE ALLOWED IN THIS POST. ${productList.length ? `Feature EXACTLY these products, in a sensible order, using their exact URLs:\n${JSON.stringify(productList)}` : "No products supplied: recommend realistic product TYPES and link each to an Amazon search URL https://www.amazon.com/s?k=QUERY&tag=roomrefine-20."}
+    const productBlock = isMoney ? `\n\nAFFILIATE PRODUCTS ARE ALLOWED IN THIS POST. ${productList.length ? `Feature EXACTLY these products, in a sensible order, using their exact URLs:\n${JSON.stringify(productList)}` : "No products supplied: recommend realistic product TYPES and link each to an Amazon search URL https://www.amazon.com/s?k=QUERY&tag=isabelleharti-20."}
 PRODUCT CARD HTML (use for every product):
-<div class="product-pick-card"><span class="pick-badge">Best Overall</span>${"${IMG}"}<h3>Product name</h3><p class="pick-meta">≈ $price · ★ rating</p><ul class="pick-pros"><li>Pro</li><li>Pro</li></ul><p class="pick-cons"><strong>Keep in mind:</strong> con</p><a class="pick-button" href="URL" target="_blank" rel="nofollow sponsored noopener">Check price on Amazon</a></div>
-Replace \${IMG} with <img src="IMAGE_URL" alt="descriptive alt" loading="lazy"> only when an image_url is supplied, otherwise omit it. Prices are approximate — say "check current price". Never invent star ratings when not supplied; omit the ★ part instead. Be honest: every product gets a real "Keep in mind".` : "";
+<div class="product-pick-card"><span class="pick-badge">Best Overall</span>${"${IMG}"}<h3>Product name</h3><p class="pick-meta">Check current price on Amazon</p><ul class="pick-pros"><li>Pro</li><li>Pro</li></ul><p class="pick-cons"><strong>Keep in mind:</strong> con</p><a class="pick-button" href="URL" target="_blank" rel="nofollow sponsored noopener">Check price on Amazon</a></div>
+Replace \${IMG} with <img src="IMAGE_URL" alt="descriptive alt" loading="lazy"> only when an image_url is supplied, otherwise omit it. Never state a price or star rating; the pick-meta line already tells readers to check the current price on Amazon. Be honest: every product gets a real "Keep in mind".` : "";
     const editorialRule = isMoney
       ? "CONTENT FOCUS: This is a helpful, honest buying article. Product links are allowed ONLY in product cards/at-a-glance table as specified; the rest stays editorial. Internal links to our articles are encouraged."
       : "CONTENT FOCUS (STRICT): This is an editorial article, not a sales page. Do NOT embed products, product cards, \"Shop\" buttons, Amazon or affiliate links. Do not push readers to buy. Mention generic item types (e.g. \"a linen throw\") only as styling advice. The only links allowed are internal links to our own articles.";

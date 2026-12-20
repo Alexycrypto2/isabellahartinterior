@@ -1,4 +1,4 @@
-import { ExternalLink, ShoppingBag, Star } from "lucide-react";
+import { ExternalLink, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useActiveProducts } from "@/hooks/useProducts";
@@ -62,7 +62,7 @@ const BlogProductShowcase = ({ category }: BlogProductShowcaseProps) => {
             key={product.id}
             href={withUtm(product.affiliate_url, "blog", "product-showcase")}
             target="_blank"
-            rel="noopener noreferrer nofollow"
+            rel="sponsored nofollow noopener noreferrer"
             className="group flex gap-4 p-4 rounded-xl border border-border bg-background hover:border-primary/30 hover:shadow-md transition-all duration-300"
           >
             {/* Image */}
@@ -81,33 +81,9 @@ const BlogProductShowcase = ({ category }: BlogProductShowcaseProps) => {
                 {product.name}
               </h3>
 
-              {/* Rating */}
-              {product.rating && product.rating > 0 && (
-                <div className="flex items-center gap-1 mt-1">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3 h-3 ${i < Math.round(product.rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    ({product.reviews || 0})
-                  </span>
-                </div>
-              )}
-
               {/* Price + CTA */}
               <div className="flex items-center gap-3 mt-2">
-                <span className="text-base font-semibold text-foreground">
-                  {product.price}
-                </span>
-                {product.original_price && (
-                  <span className="text-xs text-muted-foreground line-through">
-                    {product.original_price}
-                  </span>
-                )}
+                <span className="text-sm font-medium text-accent">Check price on Amazon</span>
                 {product.badge && (
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent/10 text-accent">
                     {product.badge}

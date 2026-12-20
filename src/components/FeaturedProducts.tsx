@@ -2,7 +2,6 @@ import { ExternalLink, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import PinterestSaveButton from "@/components/PinterestSaveButton";
-import ProductReviewForm from "@/components/ProductReviewForm";
 import { useActiveProducts, Product } from "@/hooks/useProducts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trackProductClick } from "@/lib/analytics";
@@ -98,7 +97,7 @@ const FeaturedProducts = () => {
                   <div className="w-full h-full transition-transform duration-700 group-hover:scale-105">
                     <OptimizedImage 
                       src={resolveImageUrl(product.image_url)} 
-                      alt={`${product.name} - ${product.category} home decor, ${product.price}${product.badge ? `, ${product.badge}` : ''}`}
+                      alt={`${product.name} - ${product.category} home decor${product.badge ? `, ${product.badge}` : ''}`}
                       width={400}
                       height={400}
                     />
@@ -119,9 +118,8 @@ const FeaturedProducts = () => {
                   <div className="absolute top-4 right-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
                     <PinterestSaveButton
                       imageUrl={resolveImageUrl(product.image_url)}
-                      description={`${product.name} - ${product.price}`}
+                      description={product.name}
                       url={window.location.origin + `/shop?product=${product.id}`}
-                      price={product.price}
                       isBestseller={product.badge === 'Bestseller' || product.badge === 'Top Pick'}
                       isOnSale={product.badge === 'Sale'}
                     />
@@ -159,16 +157,7 @@ const FeaturedProducts = () => {
 
                   {/* Price & CTA */}
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl font-semibold text-foreground">
-                        {product.price}
-                      </span>
-                      {product.original_price && (
-                        <span className="text-sm text-muted-foreground line-through">
-                          {product.original_price}
-                        </span>
-                      )}
-                    </div>
+                    <span className="text-sm font-medium text-accent">Check price on Amazon</span>
                     
                     <Button 
                       size="sm" 
@@ -178,7 +167,7 @@ const FeaturedProducts = () => {
                       <a 
                         href={withUtm(product.affiliate_url, "homepage", "featured-grid")} 
                         target="_blank" 
-                        rel="noopener noreferrer nofollow"
+                        rel="sponsored nofollow noopener noreferrer"
                         className="flex items-center gap-1"
                         onClick={() => trackProductClick(product.id, product.name, "homepage", "featured-grid")}
                       >
@@ -188,12 +177,6 @@ const FeaturedProducts = () => {
                     </Button>
                   </div>
 
-                  {/* Review */}
-                  <ProductReviewForm
-                    productId={product.id}
-                    productRating={product.rating || 0}
-                    productReviews={product.reviews || 0}
-                  />
                 </div>
               </article>
             ))}

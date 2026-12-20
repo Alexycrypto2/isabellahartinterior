@@ -41,6 +41,20 @@ const SLUG_HINTS: Record<string, string[]> = {
   "diy-home-decor-fall": ["fall", "autumn", "pumpkin", "candle", "cozy"],
 };
 
+// Pattern hints so new posts match without a code edit per slug.
+// Product-type nouns only: a hint must be a word a real product name carries.
+const SLUG_PATTERNS: [RegExp, string[]][] = [
+  [/kitchen/, ["runner","canister","board","utensil","spice","towel","pendant","stool","vase","herb","planter","jar","crock"]],
+  [/entryway|entry|foyer|hallway/, ["console","mirror","bench","hook","basket","runner","mat","tray","lamp","wreath"]],
+  [/small-bedroom/, ["nightstand","lamp","bedding","duvet","pillow","throw","curtain","mirror","storage","basket","headboard"]],
+  [/cozy-bedroom|hygge-bedroom/, ["duvet","throw","pillow","candle","lamp","rug","linen","boucle","blanket","curtain"]],
+  [/bedroom/, ["duvet","pillow","throw","nightstand","lamp","rug","curtain","bedding"]],
+  [/dining/, ["chair","table","runner","placemat","napkin","candle","centerpiece","pendant","chandelier","linen","vase"]],
+  [/bathroom|bath/, ["towel","mirror","tray","dispenser","basket","mat","candle","vase","organizer","sconce"]],
+  [/valentine/, ["candle","vase","rose","pink","red","heart","throw","pillow","garland","runner","napkin"]],
+  [/diy|craft|handmade/, ["paint","wreath","garland","candle","frame","basket","vase","stencil","fabric","ribbon"]],
+];
+
 const tokenize = (text: string): string[] =>
   text
     .toLowerCase()
@@ -59,7 +73,9 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopT
   const contentLower = (blogTitle + " " + blogContent)
     .toLowerCase()
     .replace(/<[^>]*>/g, " ");
-  const hints = new Set(blogSlug ? SLUG_HINTS[blogSlug] || [] : []);
+  const hints = new Set<string>(blogSlug ? SLUG_HINTS[blogSlug] || [] : []);
+  if (blogSlug) for (const [re, words] of SLUG_PATTERNS)
+    if (re.test(blogSlug)) words.forEach((w) => hints.add(w));
   const articleStyleTerms = STYLE_TERMS.filter(
     (term) => titleTerms.has(term) || hints.has(term)
   );
@@ -80,26 +96,27 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopT
         strongSignal = true;
       }
 
-      let bodyNameHits = 0;
+      let nameOverlap = 0; // distinct name terms seen in title/hints/body
       for (const term of nameTerms) {
         if (titleTerms.has(term)) {
           score += 12;
-          strongSignal = true;
+          nameOverlap += 1;
         } else if (hints.has(term)) {
           score += 10;
-          strongSignal = true;
+          nameOverlap += 1;
         } else if (bodyTerms.has(term)) {
-          score += 4;
-          bodyNameHits += 1;
+          score += 2;
+          nameOverlap += 1;
         }
       }
-      if (bodyNameHits >= 3) strongSignal = true;
+      // Two independent name-term matches, or the exact phrase above.
+      // One shared word ("lamp", "candle") proves nothing on its own.
+      if (nameOverlap >= 2) strongSignal = true;
 
       // Colour/style agreement between article and product.
       for (const term of articleStyleTerms) {
         if (productText.includes(term)) {
-          score += 15;
-          strongSignal = true;
+          score += 8; // boosts a real match; never qualifies alone
         }
       }
 
@@ -108,9 +125,8 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopT
       let descScore = 0;
       for (const term of descTerms) {
         if (titleTerms.has(term) || hints.has(term)) descScore += 3;
-        else if (bodyTerms.has(term)) descScore += 1;
       }
-      score += Math.min(descScore, 10);
+      score += Math.min(descScore, 6);
 
       // Category alone never qualifies a product; it only breaks ties
       // between products that already match the article.
@@ -129,7 +145,7 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopT
     })
     // Meaningful relevance only: no random featured/category fallback.
     // If nothing truly matches, the box simply does not render.
-    .filter((p) => p.strongSignal && p.score >= 12)
+    .filter((p) => p.strongSignal && p.score >= 16)
     .sort((a, b) => b.score - a.score);
 
   // De-duplicate the same product appearing more than once in the catalog.
@@ -165,7 +181,7 @@ const ShopTheLookInline = ({ blogTitle, blogContent, category, blogSlug }: ShopT
             key={product.id}
             href={withUtm(product.affiliate_url, "blog", "shop-the-look")}
             target="_blank"
-            rel="noopener noreferrer nofollow"
+            rel="sponsored nofollow noopener noreferrer"
             onClick={() => trackProductClick(product.id, product.name, "blog", "shop-the-look")}
             className="group flex gap-4 p-3 rounded-xl bg-background border border-border hover:border-primary/30 hover:shadow-sm transition-all duration-200"
           >
