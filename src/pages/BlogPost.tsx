@@ -171,6 +171,23 @@ const BlogPost = () => {
       });
     };
     tagSection('keep reading', 'keep-reading-title', 'keep-reading-item', 'keep-reading-item-last');
+    // Keep Reading thumbnails: match /blog/<slug> to hero, hub fallback entryway
+    const hubPost = allPosts?.find((item) => item.slug === 'entryway-ideas');
+    doc.querySelectorAll('.keep-reading-item a').forEach((anchor) => {
+      const href = anchor.getAttribute('href') || '';
+      const match = href.match(/\/blog\/([^/?#]+)/);
+      const linked = match ? allPosts?.find((item) => item.slug === match[1]) : hubPost;
+      const src = linked?.image_url ? resolveImageUrl(linked.image_url) : '';
+      if (!src || anchor.querySelector('img')) return;
+      const img = doc.createElement('img');
+      img.setAttribute('src', src); img.setAttribute('alt', ''); img.setAttribute('loading','lazy');
+      img.classList.add('keep-reading-thumb');
+      const label = doc.createElement('span'); label.classList.add('keep-reading-label');
+      while (anchor.firstChild) label.appendChild(anchor.firstChild);
+      anchor.appendChild(img); anchor.appendChild(label);
+      anchor.classList.add('keep-reading-link');
+      anchor.closest('.keep-reading-item, li')?.classList.add('has-keep-thumb');
+    });
     tagSection('frequently asked questions', 'faq-title', 'faq-section-item', 'faq-section-item-last');
     return doc.body.innerHTML;
   };
