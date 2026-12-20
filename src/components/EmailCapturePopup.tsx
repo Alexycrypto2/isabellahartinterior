@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { X, Gift, Mail, CheckCircle } from "lucide-react";
+import { X, Mail, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -101,7 +101,7 @@ export const EmailCapturePopup = () => {
       }));
       toast({
         title: "You're in! 🎉",
-        description: "Check your inbox for the Home Decor Essentials Guide.",
+        description: "You are on the list for the Sunday Letter, launching soon.",
       });
       setTimeout(() => setIsOpen(false), 2000);
     } catch (error: any) {
@@ -152,17 +152,17 @@ export const EmailCapturePopup = () => {
                 {/* Icon section */}
                 <div className="bg-gradient-to-br from-primary to-primary/80 p-5 flex items-center justify-center md:w-24">
                   <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                    <Gift className="w-6 h-6 text-primary-foreground" />
+                    <Mail className="w-6 h-6 text-primary-foreground" />
                   </div>
                 </div>
                 
                 {/* Content */}
                 <div className="p-5 flex-1">
                   <h3 className="font-display text-lg font-medium mb-1 pr-6">
-                    Free Design Guide
+                    The Sunday Letter
                   </h3>
                   <p className="text-muted-foreground text-sm mb-4">
-                    Get our 25-page home decor essentials guide with pro tips!
+                    Join the list for home ideas and updates when the Sunday Letter launches.
                   </p>
                   
                   <form onSubmit={handleSubmit} className="flex gap-2">
@@ -186,13 +186,13 @@ export const EmailCapturePopup = () => {
                       {isSubmitting ? (
                         <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
                       ) : (
-                        "Get It Free"
+                        "Join the list"
                       )}
                     </Button>
                   </form>
                   
                   <p className="text-xs text-muted-foreground mt-2">
-                    No spam, ever. Unsubscribe anytime.
+                    No spam. We will only email when the Sunday Letter launches.
                   </p>
                 </div>
               </div>
@@ -205,7 +205,7 @@ export const EmailCapturePopup = () => {
                   You're all set!
                 </h3>
                 <p className="text-muted-foreground text-sm">
-                  Check your inbox for your free guide 🏠
+                  You are on the list. We will email you when the Sunday Letter launches.
                 </p>
               </div>
             )}

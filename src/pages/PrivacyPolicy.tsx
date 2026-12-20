@@ -115,7 +115,7 @@ const PrivacyPolicy = () => {
                     Email Newsletter
                   </h2>
                   <p>
-                    If you subscribe to our newsletter, we collect your email address to send you curated home decor content, product recommendations, and updates. You can unsubscribe at any time by clicking the "unsubscribe" link in any email or by contacting us directly.
+                    If you subscribe to our newsletter, we collect your email address to send you curated home decor content, product recommendations, and updates. You can ask us to remove your email address at any time by contacting us directly.
                   </p>
 
                   <h2 className="font-display text-2xl font-medium text-foreground mt-10 mb-4">
