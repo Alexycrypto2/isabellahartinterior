@@ -2,7 +2,8 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import Newsletter from "@/components/Newsletter";
-import { Heart, Sparkles, Home, Users } from "lucide-react";
+import { Heart, Sparkles, Home, Ruler, Palette, ShieldCheck, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useSiteSetting } from "@/hooks/useSiteSettings";
 
 const About = () => {
@@ -115,27 +116,85 @@ const About = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-16 bg-muted/50">
+      {/* Editorial promise */}
+      <section className="py-20 bg-muted/50">
         <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-              <div>
-                <p className="font-display text-4xl md:text-5xl font-medium text-accent mb-2">50K+</p>
-                <p className="text-sm text-muted-foreground">Pinterest Followers</p>
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="text-label text-accent mb-4 block">Our Editorial Promise</span>
+              <h2 className="font-display text-3xl md:text-5xl font-medium text-display mb-6">
+                Useful first. Honest always.
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+                Every guide on Isabelle Hart Interiors must make sense, offer real value, and sound
+                like a person wrote it. If a section does not help you make a better decision for
+                your room, it does not belong in the guide.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="bg-background border border-border rounded-2xl p-8">
+                <Ruler className="w-7 h-7 text-accent mb-4" />
+                <h3 className="font-display text-xl font-medium mb-3">Measurements, not vague advice</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Rug sizes, curtain heights, lamp placement and walking space are given in real
+                  numbers you can check with a tape measure before you buy anything.
+                </p>
               </div>
-              <div>
-                <p className="font-display text-4xl md:text-5xl font-medium text-accent mb-2">100+</p>
-                <p className="text-sm text-muted-foreground">Design Guides &amp; Room Studies</p>
+              <div className="bg-background border border-border rounded-2xl p-8">
+                <Palette className="w-7 h-7 text-accent mb-4" />
+                <h3 className="font-display text-xl font-medium mb-3">Palettes with a reason</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Colours are built as a balance — a calm base, a supporting tone, and one accent
+                  repeated with intention — so a room looks planned, not assembled by accident.
+                </p>
               </div>
-              <div>
-                <p className="font-display text-4xl md:text-5xl font-medium text-accent mb-2">10K+</p>
-                <p className="text-sm text-muted-foreground">Newsletter Subscribers</p>
+              <div className="bg-background border border-border rounded-2xl p-8">
+                <ShieldCheck className="w-7 h-7 text-accent mb-4" />
+                <h3 className="font-display text-xl font-medium mb-3">Nothing made up</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  We do not invent prices, reviews, ratings or results. Product prices change, so
+                  we link you to the retailer for the current price instead of printing a number
+                  that may already be wrong.
+                </p>
               </div>
-              <div>
-                <p className="font-display text-4xl md:text-5xl font-medium text-accent mb-2">∞</p>
-                <p className="text-sm text-muted-foreground">Love for Home Decor</p>
-              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How guides are made */}
+      <section className="py-20 bg-background">
+        <div className="container mx-auto px-6">
+          <div className="max-w-3xl mx-auto">
+            <span className="text-label text-accent mb-4 block text-center">How Our Guides Are Made</span>
+            <h2 className="font-display text-3xl md:text-4xl font-medium text-display mb-8 text-center">
+              Researched, structured, and checked before publishing
+            </h2>
+            <div className="space-y-6 text-muted-foreground leading-relaxed">
+              <p>
+                Each guide starts with what people are actually searching for — a room, a style,
+                and a real problem, such as a small bedroom that feels cramped or a living room
+                that goes cold after Christmas. We then build the guide around numbered ideas,
+                each with the measurements, colours and mistakes to avoid that make the idea work
+                in a real home.
+              </p>
+              <p>
+                Isabelle Hart Interiors is an AI-assisted editorial journal. We use digital tools,
+                including AI, to help research topics, draft and illustrate guides. Every guide is
+                then edited to our standard: the title must match what the article delivers, counts
+                must be exact, images must match the section they sit in, and anything that reads
+                as filler is rewritten or cut.
+              </p>
+              <p>
+                Room images on this site are editorial inspiration. They show the palette, layout
+                and mood a guide describes; they are not photographs of the exact products linked.
+                Where we link products, the Shop the Look section gathers similar pieces that match
+                the guide, and our{" "}
+                <Link to="/disclosure" className="text-accent underline underline-offset-4">
+                  affiliate disclosure
+                </Link>{" "}
+                explains how those links work.
+              </p>
             </div>
           </div>
         </div>
@@ -155,10 +214,40 @@ const About = () => {
               decorating your first apartment or refreshing your forever home, you'll find something 
               here to inspire you.
             </p>
-            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent/10 text-accent">
-              <Users className="w-5 h-5" />
-              <span className="font-medium">Join 10,000+ home decor lovers</span>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="https://www.pinterest.com/IsabelleHartInteriors/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent text-accent-foreground font-medium hover:opacity-90 transition-opacity"
+              >
+                Follow on Pinterest @IsabelleHartInteriors
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border font-medium hover:bg-muted/50 transition-colors"
+              >
+                Contact the editor
+              </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Editor note */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-6">
+          <div className="max-w-3xl mx-auto text-center">
+            <span className="text-label text-accent mb-4 block">A Note From the Editor</span>
+            <p className="font-display text-2xl md:text-3xl font-medium text-display leading-snug mb-6">
+              &ldquo;A beautiful room is rarely about buying more. It is about the right
+              measurements, a palette that repeats with confidence, and light in the right
+              places. That is what every guide here is trying to give you.&rdquo;
+            </p>
+            <p className="text-sm uppercase tracking-[0.18em] text-muted-foreground">
+              Isabelle Hart &middot; Editor, Isabelle Hart Interiors
+            </p>
           </div>
         </div>
       </section>
@@ -176,7 +265,7 @@ const About = () => {
               an affiliate advertising program designed to provide a means for sites to earn 
               advertising fees by advertising and linking to Amazon.com. This means I may earn 
               a small commission when you purchase through my links, at no extra cost to you. 
-              This helps support the site and allows me to keep publishing in-depth design stories.
+              This helps support the site and allows me to keep publishing in-depth design stories. Read the full <Link to="/disclosure" className="text-accent underline underline-offset-4">affiliate disclosure</Link>.
             </p>
           </div>
         </div>

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trackBlogView } from "@/lib/analytics";
 import { resolveImageUrl } from "@/lib/imageResolver";
+import logoIsabelleHart from "@/assets/logo-isabelle-hart.png";
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -344,6 +345,45 @@ const BlogPost = () => {
               blogSlug={post.slug}
             />
           </div>
+
+          {/* Author / editor box */}
+          <aside className="max-w-3xl mx-auto mt-14 border border-border bg-muted/30 rounded-2xl p-6 md:p-8">
+            <div className="flex flex-col sm:flex-row items-start gap-5">
+              <img
+                src={logoIsabelleHart}
+                alt="Isabelle Hart Interiors logo"
+                className="w-20 h-20 rounded-full object-contain bg-background border border-border p-2 shrink-0"
+                loading="lazy"
+              />
+              <div>
+                <p className="text-xs uppercase tracking-[0.18em] text-accent mb-2">From the editor</p>
+                <h2 className="font-display text-2xl font-medium text-display mb-2">
+                  Isabelle Hart Interiors
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  An editorial journal of room-by-room decorating guides, built on real
+                  measurements, honest palettes and nothing made up. Guides are researched,
+                  AI-assisted and edited to our standard before publishing.
+                </p>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  <Link to="/about" className="text-accent underline underline-offset-4 hover:opacity-80">
+                    About Isabelle Hart Interiors
+                  </Link>
+                  <a
+                    href="https://www.pinterest.com/IsabelleHartInteriors/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent underline underline-offset-4 hover:opacity-80"
+                  >
+                    Pinterest @IsabelleHartInteriors
+                  </a>
+                  <Link to="/disclosure" className="text-accent underline underline-offset-4 hover:opacity-80">
+                    Affiliate disclosure
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </aside>
 
           {/* Comments Section */}
           <div className="max-w-3xl mx-auto mt-16">
