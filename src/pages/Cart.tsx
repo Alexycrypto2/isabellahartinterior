@@ -9,7 +9,6 @@ import { resolveImageUrl } from "@/lib/imageResolver";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Trash2, ShoppingCart, Share2, Check, Plus, Minus } from "lucide-react";
 import { Link } from "react-router-dom";
-import StarRating from "@/components/StarRating";
 import { trackProductClick } from "@/lib/analytics";
 import { withUtm } from "@/lib/utm";
 import { toast } from "sonner";
@@ -38,15 +37,6 @@ const Cart = () => {
 
   const displayIds = isSharedView ? sharedProductIds : cartProductIds;
   const displayProducts = products?.filter((p) => displayIds.includes(p.id)) || [];
-
-  // Calculate subtotal
-  const subtotal = useMemo(() => {
-    return displayProducts.reduce((total, product) => {
-      const price = parseFloat(product.price.replace(/[^0-9.]/g, "")) || 0;
-      const qty = isSharedView ? 1 : getQuantity(product.id);
-      return total + price * qty;
-    }, 0);
-  }, [displayProducts, cart, isSharedView]);
 
   const handleShare = async () => {
     const cartProducts = products?.filter((p) => cartProductIds.includes(p.id)) || [];
@@ -185,8 +175,6 @@ const Cart = () => {
                   <div className="space-y-4">
                     {displayProducts.map((product) => {
                       const qty = isSharedView ? 1 : getQuantity(product.id);
-                      const unitPrice = parseFloat(product.price.replace(/[^0-9.]/g, "")) || 0;
-                      const lineTotal = unitPrice * qty;
 
                       return (
                         <div
@@ -210,21 +198,8 @@ const Cart = () => {
                             <h3 className="font-display text-base md:text-lg font-medium truncate">
                               {product.name}
                             </h3>
-                            <StarRating
-                              rating={product.rating || 0}
-                              reviews={product.reviews || 0}
-                              size="sm"
-                              className="my-1"
-                            />
                             <div className="flex items-center gap-2">
-                              <span className="text-lg font-semibold text-foreground">
-                                {product.price}
-                              </span>
-                              {product.original_price && (
-                                <span className="text-sm text-muted-foreground line-through">
-                                  {product.original_price}
-                                </span>
-                              )}
+                              <span className="text-sm font-medium text-accent">Check price on Amazon</span>
                               {product.badge && (
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/10 text-accent">
                                   {product.badge}
@@ -258,11 +233,6 @@ const Cart = () => {
                               </div>
                             )}
 
-                            {/* Line Total */}
-                            <span className="text-sm font-semibold text-foreground">
-                              ${lineTotal.toFixed(2)}
-                            </span>
-
                             {/* Shop & Remove */}
                             <div className="flex items-center gap-1.5">
                               <Button
@@ -273,7 +243,7 @@ const Cart = () => {
                                 <a
                                   href={withUtm(product.affiliate_url, "cart", "buy-button")}
                                   target="_blank"
-                                  rel="noopener noreferrer nofollow"
+                                  rel="sponsored nofollow noopener noreferrer"
                                   onClick={() => trackProductClick(product.id, product.name, "cart", "buy-button")}
                                 >
                                   <ExternalLink className="w-3.5 h-3.5 sm:mr-1.5" />
@@ -301,11 +271,11 @@ const Cart = () => {
                   {/* Cart Summary */}
                   <div className="mt-8 p-6 bg-card rounded-2xl border border-border">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-muted-foreground">Subtotal ({displayProducts.length} item{displayProducts.length > 1 ? "s" : ""})</span>
-                      <span className="text-2xl font-semibold text-foreground">${subtotal.toFixed(2)}</span>
+                      <span className="text-muted-foreground">{displayProducts.length} item{displayProducts.length > 1 ? "s" : ""}</span>
+                      <span className="text-sm font-medium text-accent">Check price on Amazon</span>
                     </div>
                     <p className="text-xs text-muted-foreground mb-4">
-                      This cart uses affiliate checkout: clicking checkout opens one retailer tab per product (for example, 3 products = 3 tabs).
+                      Prices are shown on Amazon at checkout. This cart uses affiliate checkout: clicking checkout opens one retailer tab per product (for example, 3 products = 3 tabs).
                     </p>
                     {!isSharedView && (
                       <Button
@@ -313,7 +283,7 @@ const Cart = () => {
                         className="w-full rounded-full bg-accent text-accent-foreground hover:brightness-110 h-12 text-base font-semibold"
                       >
                         <ShoppingCart className="w-5 h-5 mr-2" />
-                        Checkout {displayProducts.length > 1 ? `${displayProducts.length} Items` : 'Item'} — ${subtotal.toFixed(2)}
+                        Checkout {displayProducts.length > 1 ? `${displayProducts.length} Items` : 'Item'}
                       </Button>
                     )}
                   </div>

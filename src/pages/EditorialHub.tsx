@@ -88,7 +88,7 @@ const FindsHub = () => {
               <h2 className="mt-2 font-display text-2xl leading-tight text-foreground group-hover:text-accent">{product.name}</h2>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{product.description}</p>
             </Link>
-            <a href={product.affiliate_url} target="_blank" rel="nofollow noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline">See product <ExternalLink className="h-3.5 w-3.5" /></a>
+            <a href={product.affiliate_url} target="_blank" rel="sponsored nofollow noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline">See product <ExternalLink className="h-3.5 w-3.5" /></a>
           </article>
         ))}
       </div>

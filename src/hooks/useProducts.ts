@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { isDisplayableProduct } from "@/lib/affiliate";
 
 export interface Product {
   id: string;
@@ -93,7 +94,7 @@ export const useActiveProducts = () => {
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      return data as Product[];
+      return (data as Product[]).filter(isDisplayableProduct);
     },
   });
 };
@@ -145,7 +146,10 @@ export const useProductBySlug = (slug: string) => {
         .maybeSingle();
 
       if (error) throw error;
-      if (data) return data as Product;
+      if (data) {
+        if (!isDisplayableProduct(data as Product)) throw new Error("Product not found");
+        return data as Product;
+      }
 
       // Clean-slug fallback: some legacy product slugs contain spaces/caps;
       // canonical URLs are slugified, so match against slugified DB slugs.
@@ -157,7 +161,7 @@ export const useProductBySlug = (slug: string) => {
         .eq('is_active', true);
       if (allError) throw allError;
       const match = (all || []).find((p) => slugify(p.slug) === slugify(slug));
-      if (!match) throw new Error("Product not found");
+      if (!match || !isDisplayableProduct(match as Product)) throw new Error("Product not found");
       return match as Product;
     },
     enabled: !!slug,

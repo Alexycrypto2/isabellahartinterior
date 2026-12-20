@@ -40,7 +40,12 @@ const BlogPost = () => {
 
   const blogOgTitle = post ? post.title : "";
   const blogOgDescription = post ? post.excerpt : "";
-  const blogOgImage = post ? resolveImageUrl(post.og_image_url || post.image_url) : "";
+  const rawOgImage = post?.og_image_url || post?.image_url || "";
+  const blogOgImage = /^https?:\/\//.test(rawOgImage)
+    ? rawOgImage
+    : rawOgImage.startsWith("/") && !rawOgImage.startsWith("/src/")
+      ? `https://www.isabellehartinteriors.com${rawOgImage}`
+      : "https://www.isabellehartinteriors.com/og-default.png";
   
 
   // Make TOC collapsible on mobile — toggle toc-open class

@@ -27,6 +27,7 @@ import PinDescriptionGenerator from '@/components/PinDescriptionGenerator';
 import AdminProductMediaManager from '@/components/AdminProductMediaManager';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
+import { isDisplayableProduct } from '@/lib/affiliate';
 
 const generateSlug = (name: string) => {
   return name
@@ -60,7 +61,7 @@ const AdminProductEditor = () => {
   const [reviews, setReviews] = useState('0');
   const [badge, setBadge] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
-  const [isActive, setIsActive] = useState(true);
+  const [isActive, setIsActive] = useState(false); // new products start as drafts
   
   const [autoSlug, setAutoSlug] = useState(true);
   const [amazonPaste, setAmazonPaste] = useState('');
@@ -212,9 +213,15 @@ const AdminProductEditor = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name || !slug || !description || !price || !category || !affiliateUrl) {
+    if (!name || !slug || !description || !category || !affiliateUrl) {
       toast({ title: 'Missing fields', description: 'Please fill in all required fields.', variant: 'destructive' });
       return;
+    }
+
+    const displayable = isDisplayableProduct({ affiliate_url: affiliateUrl, image_url: imageUrl });
+    const saveAsDraft = isActive && !displayable;
+    if (saveAsDraft) {
+      toast({ title: 'Saved as draft', description: 'Needs a photo and a specific Amazon link with your tag before it can go live.' });
     }
 
     try {
@@ -222,7 +229,7 @@ const AdminProductEditor = () => {
         name,
         slug,
         description,
-        price,
+        price: price.trim(),
         original_price: originalPrice || null,
         category,
         image_url: imageUrl || null,
@@ -231,7 +238,7 @@ const AdminProductEditor = () => {
         reviews: parseInt(reviews) || 0,
         badge: badge || null,
         is_featured: isFeatured,
-        is_active: isActive,
+        is_active: saveAsDraft ? false : isActive,
         meta_title: metaTitle || null,
         meta_description: metaDescription || null,
         og_image_url: ogImageUrl || null,
@@ -333,11 +340,11 @@ const AdminProductEditor = () => {
           {/* Pricing row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="price">Price *</Label>
-              <Input id="price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="$99.99" />
+              <Label htmlFor="price">Price (optional — not shown on the site)</Label>
+              <Input id="price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Leave blank; Amazon shows the live price" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="originalPrice">Original Price</Label>
+              <Label htmlFor="originalPrice">Original Price (internal only, not displayed)</Label>
               <Input id="originalPrice" value={originalPrice} onChange={(e) => setOriginalPrice(e.target.value)} placeholder="$129.99 (for sales)" />
             </div>
             <div className="space-y-2">
@@ -424,12 +431,12 @@ const AdminProductEditor = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="rating" className="flex items-center gap-1">
-                <Star className="h-4 w-4" /> Rating (0-5)
+                <Star className="h-4 w-4" /> Rating (0-5, internal only, not displayed)
               </Label>
               <Input id="rating" type="number" min="0" max="5" step="0.1" value={rating} onChange={(e) => setRating(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="reviews">Number of Reviews</Label>
+              <Label htmlFor="reviews">Number of Reviews (internal only, not displayed)</Label>
               <Input id="reviews" type="number" min="0" value={reviews} onChange={(e) => setReviews(e.target.value)} />
             </div>
           </div>

@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { withUtm } from "@/lib/utm";
 import { useToast } from "@/hooks/use-toast";
-import StarRating from "@/components/StarRating";
 
 type Preferences = {
   style: string;
@@ -305,23 +304,14 @@ export const ProductRecommendations = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="font-semibold text-foreground">{product.name}</h4>
-                            <div className="flex items-center gap-2 mt-1">
-                              <StarRating rating={product.rating} />
-                              <span className="text-xs text-muted-foreground">({product.reviews.toLocaleString()})</span>
-                            </div>
-                            <div className="flex items-baseline gap-2 mt-1">
-                              <span className="text-lg font-bold text-primary">{product.price}</span>
-                              {product.originalPrice && (
-                                <span className="text-sm text-muted-foreground line-through">{product.originalPrice}</span>
-                              )}
-                            </div>
+                            <p className="text-sm font-medium text-accent mt-1">Check price on Amazon</p>
                             <p className="text-sm text-muted-foreground mt-2 italic">
                               "{rec.reason}"
                             </p>
                             <a
                               href={withUtm(product.affiliateUrl, "ai-stylist", "recommendation")}
                               target="_blank"
-                              rel="noopener noreferrer nofollow"
+                              rel="sponsored nofollow noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline mt-3 group-hover:gap-2 transition-all"
                             >
                               Shop on Amazon <ExternalLink className="w-3.5 h-3.5" />

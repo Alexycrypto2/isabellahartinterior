@@ -24,8 +24,8 @@ serve(async (req) => {
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
         
         const { data, error } = await supabase.from("products").insert({
-          name, description, price, original_price: original_price || null,
-          category: category || "home-decor", affiliate_url: affiliate_url || `https://www.amazon.com/s?k=${encodeURIComponent(name)}&tag=isabellaha0e-20`,
+          name, description, price: price || "", original_price: original_price || null,
+          category: category || "home-decor", affiliate_url: affiliate_url || `https://www.amazon.com/s?k=${encodeURIComponent(name)}&tag=isabelleharti-20`,
           badge: badge || null, image_url: image_url || null, slug,
           is_active: is_active ?? false, is_featured: is_featured ?? false,
         }).select().single();

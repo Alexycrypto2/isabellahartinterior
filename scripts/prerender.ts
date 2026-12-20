@@ -39,7 +39,7 @@ async function main() {
   if (!existsSync(shellPath)) return console.warn("prerender: dist/index.html missing, skipped");
   const shell = readFileSync(shellPath, "utf8");
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?select=title,slug,excerpt,content,meta_title,meta_description,image_url,created_at,updated_at&published=eq.true&order=created_at.desc`, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?select=title,slug,excerpt,content,meta_title,meta_description,image_url,og_image_url,created_at,updated_at&published=eq.true&order=created_at.desc`, {
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
   });
   const posts: any[] = res.ok ? await res.json() : [];
@@ -52,9 +52,13 @@ async function main() {
     const url = `${SITE}/blog/${p.slug}`;
     const title = `${p.meta_title || p.title} | Isabelle Hart Interiors`;
     const desc = p.meta_description || p.excerpt || "";
+    const rawImage = p.og_image_url || p.image_url || "";
+    const image = /^https?:\/\//.test(rawImage) ? rawImage
+      : rawImage.startsWith("/") && !rawImage.startsWith("/src/") ? SITE + rawImage
+      : `${SITE}/og-default.png`;
     let html = setHead(shell, {
-      title, desc, url, image: p.image_url, type: "article",
-      jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image: p.image_url, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, mainEntityOfPage: url, author: { "@type": "Organization", name: "Isabelle Hart Interiors" } },
+      title, desc, url, image, type: "article",
+      jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, mainEntityOfPage: url, author: { "@type": "Organization", name: "Isabelle Hart Interiors" } },
     });
     // Article text inside #root; React replaces it on load for human visitors.
     html = html.replace('<div id="root"></div>', `<div id="root"><article><h1>${esc(p.title)}</h1>${strip(p.content || "")}</article></div>`);

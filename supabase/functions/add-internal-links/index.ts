@@ -57,20 +57,20 @@ LINK RULES:
 
 PRODUCT EMBED FORMAT (use this exact HTML):
 <div class="product-embed" style="margin: 24px 0; padding: 16px; border: 1px solid #e5e5e5; border-radius: 12px; display: flex; align-items: center; gap: 16px; background: #fafafa;">
-  <a href="AFFILIATE_URL" target="_blank" rel="noopener noreferrer nofollow" style="flex-shrink: 0;">
+  <a href="AFFILIATE_URL" target="_blank" rel="sponsored nofollow noopener noreferrer" style="flex-shrink: 0;">
     <img src="IMAGE_URL" alt="PRODUCT_NAME" style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px;" />
   </a>
   <div>
-    <a href="AFFILIATE_URL" target="_blank" rel="noopener noreferrer nofollow" style="font-weight: 600; font-size: 16px; color: #1a1a1a; text-decoration: none;">PRODUCT_NAME</a>
-    <div style="margin-top: 4px; font-size: 14px; color: #666;">PRICE · ⭐ RATING (REVIEWS reviews)</div>
-    <a href="AFFILIATE_URL" target="_blank" rel="noopener noreferrer nofollow" style="display: inline-block; margin-top: 8px; padding: 6px 16px; background: #1a1a1a; color: #fff; border-radius: 20px; font-size: 13px; text-decoration: none; font-weight: 500;">Shop on Amazon →</a>
+    <a href="AFFILIATE_URL" target="_blank" rel="sponsored nofollow noopener noreferrer" style="font-weight: 600; font-size: 16px; color: #1a1a1a; text-decoration: none;">PRODUCT_NAME</a>
+    <div style="margin-top: 4px; font-size: 14px; color: #666;">Check current price on Amazon</div>
+    <a href="AFFILIATE_URL" target="_blank" rel="sponsored nofollow noopener noreferrer" style="display: inline-block; margin-top: 8px; padding: 6px 16px; background: #1a1a1a; color: #fff; border-radius: 20px; font-size: 13px; text-decoration: none; font-weight: 500;">Shop on Amazon →</a>
   </div>
 </div>
 
 ALSO: Link the first mention of each product keyword in surrounding text to its affiliate URL.
 
 AVAILABLE PRODUCTS:
-${products.map(p => `- "${p.name}" | ${p.category} | ${p.price}${p.original_price ? ` (was ${p.original_price})` : ""} | Rating: ${p.rating || "N/A"} (${p.reviews || 0}) | Image: ${p.image_url || "none"} | Link: ${p.affiliate_url}`).join("\n")}
+${products.map(p => `- "${p.name}" | ${p.category} | Image: ${p.image_url || "none"} | Link: ${p.affiliate_url}`).join("\n")}
 
 PRODUCT RULES:
 - Match products to what the content discusses (lamp → embed lamp product, etc.)

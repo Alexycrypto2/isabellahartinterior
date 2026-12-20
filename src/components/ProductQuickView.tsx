@@ -33,9 +33,9 @@ const ProductQuickView = ({ product, isOpen, onClose }: ProductQuickViewProps) =
   if (!product) return null;
 
   const inCart = isInCart(product.id);
-  const averageRating = reviews && reviews.length > 0
+  const averageRating = reviews?.length
     ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-    : product.rating;
+    : 0;
 
   const handleSubmitReview = async () => {
     if (reviewRating === 0) {
@@ -90,9 +90,8 @@ const ProductQuickView = ({ product, isOpen, onClose }: ProductQuickViewProps) =
               <div className="absolute top-4 right-4">
                 <PinterestSaveButton
                   imageUrl={product.image}
-                  description={`${product.name} - ${product.price}`}
+                  description={product.name}
                   url={window.location.origin + `/shop?product=${product.id}`}
-                  price={product.price}
                   isBestseller={product.badge === 'Bestseller' || product.badge === 'Top Pick'}
                   isOnSale={product.badge === 'Sale'}
                 />
@@ -113,22 +112,13 @@ const ProductQuickView = ({ product, isOpen, onClose }: ProductQuickViewProps) =
               {/* Rating */}
               <StarRating
                 rating={averageRating}
-                reviews={reviews?.length || product.reviews}
+                reviews={reviews?.length || 0}
                 size="md"
                 className="mb-4"
               />
 
               {/* Price */}
-              <div className="flex items-center gap-3 mb-4">
-                <span className="text-2xl font-semibold text-foreground">
-                  {product.price}
-                </span>
-                {product.originalPrice && (
-                  <span className="text-lg text-muted-foreground line-through">
-                    {product.originalPrice}
-                  </span>
-                )}
-              </div>
+              <p className="text-sm font-medium text-accent mb-4">Check price on Amazon</p>
 
               {/* Description */}
               <p className="text-muted-foreground mb-6 text-sm">
@@ -141,7 +131,7 @@ const ProductQuickView = ({ product, isOpen, onClose }: ProductQuickViewProps) =
                   <a
                     href={withUtm(product.affiliateUrl, "shop", "quick-view")}
                     target="_blank"
-                    rel="noopener noreferrer nofollow"
+                    rel="sponsored nofollow noopener noreferrer"
                   >
                     Shop on Amazon
                     <ExternalLink className="ml-2 w-4 h-4" />
