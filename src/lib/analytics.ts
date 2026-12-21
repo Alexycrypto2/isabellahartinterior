@@ -32,8 +32,21 @@ interface TrackEventOptions {
   metadata?: string;
 }
 
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|uptime|curl|wget|python-requests|facebookexternalhit|pinterestbot|bingpreview/i;
+
+function sourceMetadata(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  const utm = ['utm_source','utm_medium','utm_campaign'].filter(k=>params.get(k)).map(k=>`${k}=${params.get(k)}`).join('|');
+  const ref = document.referrer || '';
+  let host=''; try { host = ref ? new URL(ref).hostname : ''; } catch {}
+  const external = host && host !== window.location.hostname ? `referrer_host=${host}` : '';
+  return [utm, external].filter(Boolean).join('|') || null;
+}
+
 export const trackEvent = async (options: TrackEventOptions): Promise<void> => {
   try {
+    if (BOT_UA.test(navigator.userAgent || '')) return;
+    if ((navigator as any).doNotTrack === '1') return;
     // Skip tracking for logged-in admin users (your own views)
     const isAdmin = await isAdminUser();
     if (isAdmin) return;
@@ -50,7 +63,7 @@ export const trackEvent = async (options: TrackEventOptions): Promise<void> => {
       entity_id: options.entityId || null,
       entity_name: options.entityName || null,
       visitor_id: visitorId,
-      referrer: options.metadata || document.referrer || null,
+      referrer: options.metadata || sourceMetadata(),
       user_agent: navigator.userAgent?.substring(0, 500) || null,
     });
   } catch (error) {
@@ -87,7 +100,7 @@ export const trackProductClick = (productId: string, productName: string, utmSou
     pagePath: window.location.pathname,
     entityId: productId,
     entityName: productName,
-    metadata: `utm_source=${source}|utm_medium=${medium}`,
+    metadata: `utm_source=${source}|utm_medium=${medium}${sourceMetadata() ? '|' + sourceMetadata() : ''}`,
   });
 };
 

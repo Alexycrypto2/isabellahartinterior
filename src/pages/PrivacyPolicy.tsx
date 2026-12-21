@@ -48,7 +48,7 @@ const PrivacyPolicy = () => {
                     <li>Operating system</li>
                     <li>Pages visited and time spent</li>
                     <li>Referring website</li>
-                    <li>IP address (anonymized)</li>
+                    <li>A random visitor identifier stored in your browser, and the referring website or campaign tags when present</li>
                   </ul>
 
                   <h2 className="font-display text-2xl font-medium text-foreground mt-10 mb-4">
@@ -70,7 +70,7 @@ const PrivacyPolicy = () => {
                   </p>
                   <ul className="space-y-2 list-disc pl-6">
                     <li><strong className="text-foreground">Essential cookies</strong> — required for the website to function properly</li>
-                    <li><strong className="text-foreground">Analytics cookies</strong> — Google Analytics to understand how visitors interact with our site</li>
+                    <li><strong className="text-foreground">Analytics storage</strong> — a random visitor identifier in browser local storage for our own first-party counts</li>
                     <li><strong className="text-foreground">Affiliate cookies</strong> — Amazon Associates cookies to track referrals</li>
                   </ul>
                   <p>
@@ -78,19 +78,10 @@ const PrivacyPolicy = () => {
                   </p>
 
                   <h2 className="font-display text-2xl font-medium text-foreground mt-10 mb-4">
-                    Google Analytics
+                    Website Analytics
                   </h2>
                   <p>
-                    We use Google Analytics to collect and analyze website traffic data. Google Analytics uses cookies to collect anonymous information such as the number of visitors, pages visited, and time on site. This data helps us improve our content. Google's privacy policy can be found at{" "}
-                    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                      policies.google.com/privacy
-                    </a>.
-                  </p>
-                  <p>
-                    You can opt out of Google Analytics by installing the{" "}
-                    <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                      Google Analytics Opt-out Browser Add-on
-                    </a>.
+                    We use our own first-party analytics to count page views, blog views and product-link clicks, and to see which websites or campaign links referred visitors. We store a random visitor identifier in your browser local storage, the page path, the referring website hostname or campaign tags when present, and your browser user-agent. We do not use Google Analytics. Known bots and browsers sending a Do Not Track signal are not counted.
                   </p>
 
                   <h2 className="font-display text-2xl font-medium text-foreground mt-10 mb-4">
