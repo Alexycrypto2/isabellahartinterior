@@ -46,7 +46,7 @@ async function main() {
 
   // Homepage: canonical + list of latest articles as crawlable links
   const list = posts.slice(0, 20).map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join("");
-  writeFileSync(shellPath, shell.replace('<div id="root"></div>', `<div id="root"><noscript><h1>Isabelle Hart Interiors</h1><ul>${list}</ul></noscript></div>`));
+  writeFileSync(shellPath, shell.replace('<div id="root"></div>', `<div id="root"><main><p>The Isabelle Hart Journal</p><h1>Beautiful spaces, thoughtfully styled.</h1><p>Home decor ideas, room-by-room styling guides, and interior design tips for rooms with warmth, character, and a point of view.</p><ul>${list}</ul></main></div>`));
 
   for (const p of posts) {
     const url = `${SITE}/blog/${p.slug}`;
