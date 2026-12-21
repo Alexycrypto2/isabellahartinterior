@@ -43,3 +43,6 @@
 - [x] Refine newsletter, footer, and design tokens for Paper & Ink / Instrument Serif + Work Sans
 - [x] Validate homepage, article routes, and responsive layout
 - [x] Netlify edge function wired in netlify.toml for /blog/*
+
+## Publishing log
+- 2026-12-21: Interior Design Styles post published in admin; production rebuild triggered so the sitemap and prerender include /blog/interior-design-styles.
