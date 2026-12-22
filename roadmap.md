@@ -47,3 +47,4 @@
 ## Publishing log
 - 2026-12-21: Interior Design Styles post published in admin; production rebuild triggered so the sitemap and prerender include /blog/interior-design-styles.
 - 2026-12-21: Dining Room Decor post published in admin; production rebuild triggered so the sitemap and prerender include /blog/dining-room-decor-ideas.
+- 2026-12-22: Cozy Bedroom post published in admin; production rebuild triggered so the sitemap and prerender include /blog/cozy-bedroom-ideas.
