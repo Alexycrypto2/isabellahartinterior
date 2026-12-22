@@ -49,3 +49,4 @@
 - 2026-12-21: Dining Room Decor post published in admin; production rebuild triggered so the sitemap and prerender include /blog/dining-room-decor-ideas.
 - 2026-12-22: Cozy Bedroom post published in admin; production rebuild triggered so the sitemap and prerender include /blog/cozy-bedroom-ideas.
 - [x] 2026-12-22 Small Bedroom upgraded to 17-room gallery format; rebuild for prerender/sitemap.
+- 2026-12-22: Gallery upgrades (Kitchen, January Reset, Entryway, Dining, Cozy Living 27→17, Small Apartment 19→17, Organic Modern, Warm Minimalist) and new Small Bathroom + Powder Room posts published in admin; production rebuild triggered so sitemap/prerender include /blog/small-bathroom-decor-ideas and /blog/powder-room-ideas with corrected titles.
