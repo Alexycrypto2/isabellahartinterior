@@ -12,7 +12,7 @@ const KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const strip = (h = "") => h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
 
-function setHead(html: string, t: { title: string; desc: string; url: string; image?: string; type: string; jsonLd?: object }) {
+function setHead(html: string, t: { title: string; desc: string; url: string; image?: string; type: string; jsonLd?: object; extraJsonLd?: object }) {
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(t.desc)}">`)
@@ -30,8 +30,24 @@ function setHead(html: string, t: { title: string; desc: string; url: string; im
       .replace(/<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${esc(t.image)}" />`)
       .replace(/<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${esc(t.image)}" />`);
   }
+  if (t.extraJsonLd) extra += `<script type="application/ld+json">${JSON.stringify(t.extraJsonLd).replace(/</g, "\\u003c")}</script>`;
   if (t.jsonLd) extra += `<script type="application/ld+json">${JSON.stringify(t.jsonLd).replace(/</g, "\\u003c")}</script>`;
   return out.replace("</head>", `${extra}</head>`);
+}
+
+
+const decode = (s = "") => s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\s+/g," ").trim();
+function faqJsonLd(content = "") {
+  const items: {question:string;answer:string}[] = [];
+  const legacy = /<div class="faq-item"[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)<\/div>/gi;
+  let m; while ((m = legacy.exec(content))) { const q=decode(m[1]), a=decode(m[2]); if(q&&a) items.push({question:q,answer:a}); }
+  if (!items.length) {
+    const sec = content.match(/<h2[^>]*>[^<]*(?:frequently asked questions|faq)[^<]*<\/h2>([\s\S]*?)(?=<h2[\s>]|$)/i);
+    if (sec) { const re=/<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3[\s>]|$)/gi; while((m=re.exec(sec[1]))){const q=decode(m[1]),a=decode(m[2]); if(q&&a) items.push({question:q,answer:a});}
+      if (!items.length) { const re3=/<p[^>]*>([^<]{10,200}\?)\s+([^<]+)<\/p>/gi; while((m=re3.exec(sec[1]))){const q=decode(m[1]),a=decode(m[2]); if(q&&a) items.push({question:q,answer:a});} }
+      if (!items.length) { const re2=/<p[^>]*>([^<]*\?)<\/p>([\s\S]*?)(?=<p[^>]*>[^<]*\?<\/p>|$)/gi; while((m=re2.exec(sec[1]))){const q=decode(m[1]),a=decode(m[2]); if(q&&a&&q.length<200) items.push({question:q,answer:a});} } }
+  }
+  return items.length ? { "@context":"https://schema.org", "@type":"FAQPage", mainEntity: items.map(f=>({"@type":"Question",name:f.question,acceptedAnswer:{"@type":"Answer",text:f.answer}})) } : undefined;
 }
 
 async function main() {
@@ -58,7 +74,7 @@ async function main() {
       : `${SITE}/og-default.png`;
     let html = setHead(shell, {
       title, desc, url, image, type: "article",
-      jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, mainEntityOfPage: url, author: { "@type": "Organization", name: "Isabelle Hart Interiors" } },
+      extraJsonLd: faqJsonLd(p.content || ""), jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, mainEntityOfPage: url, author: { "@type": "Organization", name: "Isabelle Hart Interiors" } },
     });
     // Article text inside #root; React replaces it on load for human visitors.
     html = html.replace('<div id="root"></div>', `<div id="root"><article><h1>${esc(p.title)}</h1>${strip(p.content || "")}</article></div>`);

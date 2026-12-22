@@ -9,6 +9,8 @@ import PageTransition from "@/components/PageTransition";
 import ShopTheLookInline from "@/components/ShopTheLookInline";
 import BlogComments from "@/components/BlogComments";
 import JsonLd from "@/components/JsonLd";
+import FaqAccordion from "@/components/blog/FaqAccordion";
+import { parseFaq } from "@/lib/faq";
 import { useBlogPostBySlug, usePublishedBlogPosts } from "@/hooks/useBlogPosts";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -188,7 +190,6 @@ const BlogPost = () => {
       anchor.classList.add('keep-reading-link');
       anchor.closest('.keep-reading-item, li')?.classList.add('has-keep-thumb');
     });
-    tagSection('frequently asked questions', 'faq-title', 'faq-section-item', 'faq-section-item-last');
     return doc.body.innerHTML;
   };
 
@@ -203,22 +204,8 @@ const BlogPost = () => {
     return [...sameRoomOrStyle, ...sameCategory, ...differentCategory].slice(0, 3);
   })();
 
-  // Extract FAQ data from content for schema markup
-  const extractFaqFromContent = (content: string): { question: string; answer: string }[] => {
-    const faqs: { question: string; answer: string }[] = [];
-    const faqRegex = /<div class="faq-item"[^>]*>[\s\S]*?<h3[^>]*>(.*?)<\/h3>[\s\S]*?<p[^>]*>(.*?)<\/p>[\s\S]*?<\/div>/gi;
-    let match;
-    while ((match = faqRegex.exec(content)) !== null) {
-      const question = match[1].replace(/<[^>]*>/g, '').trim();
-      const answer = match[2].replace(/<[^>]*>/g, '').trim();
-      if (question && answer) {
-        faqs.push({ question, answer });
-      }
-    }
-    return faqs;
-  };
-
-  const faqItems = extractFaqFromContent(post.content);
+  const parsedFaq = parseFaq(sanitizeHtml(post.content));
+  const faqItems = parsedFaq.faqs.map((f) => ({ question: f.question, answer: f.answerText }));
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -353,10 +340,11 @@ const BlogPost = () => {
       {/* Content */}
       <section className="pb-12">
         <div className="container mx-auto px-5 md:px-6">
-          <article 
-            className="max-w-3xl mx-auto prose prose-base md:prose-lg prose-headings:font-display prose-headings:font-medium prose-a:text-accent blog-content editorial-article"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
-          />
+          <article className="max-w-3xl mx-auto prose prose-base md:prose-lg prose-headings:font-display prose-headings:font-medium prose-a:text-accent blog-content editorial-article">
+            <div dangerouslySetInnerHTML={{ __html: parsedFaq.beforeHtml }} />
+            {parsedFaq.faqs.length > 0 && <FaqAccordion heading={parsedFaq.heading} introHtml={parsedFaq.introHtml} faqs={parsedFaq.faqs} slug={post.slug} />}
+            {parsedFaq.afterHtml && <div dangerouslySetInnerHTML={{ __html: parsedFaq.afterHtml }} />}
+          </article>
 
           {/* Shop the Look — one matched box only */}
           <div className="max-w-3xl mx-auto">
