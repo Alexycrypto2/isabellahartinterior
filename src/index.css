@@ -395,7 +395,7 @@
 /* Editorial article typography */
 @layer components {
   .editorial-article { color: hsl(var(--foreground)); }
-  .editorial-article > p:first-of-type::first-letter {
+  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type::first-letter {
     float: left; font-family: 'Instrument Serif', serif; font-size: 4.2em;
     line-height: 0.85; padding: 0.06em 0.12em 0 0; color: hsl(var(--accent));
   }
@@ -420,16 +420,16 @@
   .editorial-article .blog-toc { margin: 2em 0; padding: 1.25em; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
   .editorial-article .blog-toc a { text-decoration: none; font-size: 0.95rem; }
   /* Disclosure — first paragraph styled as an editorial card */
-  .editorial-article > p:first-of-type {
+  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type {
     padding: 1.25em 1.4em; margin-bottom: 2em;
     background: hsl(var(--secondary)); border-left: 3px solid hsl(var(--accent));
     font-size: 1.08em;
   }
-  .editorial-article > p:first-of-type::before {
+  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type::before {
     content: "Disclosure"; display: block; margin-bottom: 0.5em;
     font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
   }
-  .editorial-article > p:first-of-type::first-letter { float: none; font-size: inherit; padding: 0; line-height: inherit; color: inherit; font-family: inherit; }
+  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type::first-letter { float: none; font-size: inherit; padding: 0; line-height: inherit; color: inherit; font-family: inherit; }
   /* Quick Cheat Sheet card */
   .editorial-article .blog-cheatsheet {
     margin: 2em 0 !important; padding: 1.5em 1.6em !important; border-radius: 0 !important;
@@ -474,62 +474,62 @@
   .editorial-article td { border-bottom: 1px solid hsl(var(--border)); padding: 0.6em; vertical-align: top; }
   /* Keep Reading — heading and every following row joined as one premium card,
      whether the editor stored rows as ul, ol, paragraphs, or mixed siblings. */
-  .editorial-article > h2.keep-reading-title {
+  .editorial-article h2.keep-reading-title {
     margin: 3em 0 0 !important; padding: 1.35rem 1.6rem 0.35rem !important;
     border: 1px solid hsl(var(--accent) / 0.45); border-bottom: none;
     background: hsl(var(--secondary)); font-size: clamp(1.9rem, 5vw, 2.35rem);
   }
-  .editorial-article > h2.keep-reading-title::before {
+  .editorial-article h2.keep-reading-title::before {
     content: "Continue exploring"; display: block; margin-bottom: 0.45rem;
     font-family: 'Work Sans', sans-serif; font-size: 0.7rem; font-weight: 600;
     letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
   }
-  .editorial-article > .keep-reading-item {
+  .editorial-article .keep-reading-item {
     margin: 0 !important; padding: 0.95rem 1.6rem 0.95rem 2.75rem !important;
     position: relative; border-left: 1px solid hsl(var(--accent) / 0.45);
     border-right: 1px solid hsl(var(--accent) / 0.45);
     background: hsl(var(--secondary)); color: hsl(var(--muted-foreground)); line-height: 1.65;
   }
-  .editorial-article > .keep-reading-item::before {
+  .editorial-article .keep-reading-item::before {
     content: ""; position: absolute; left: 1.6rem; top: 1.55rem;
     width: 0.42rem; height: 0.42rem; transform: rotate(45deg);
     background: hsl(var(--accent));
   }
-  .editorial-article > .keep-reading-item-list {
+  .editorial-article .keep-reading-item-list {
     padding: 0.2rem 1.6rem 0.55rem !important; list-style: none !important;
   }
-  .editorial-article > .keep-reading-item-list::before { content: none; }
-  .editorial-article > .keep-reading-item-list > li {
+  .editorial-article .keep-reading-item-list::before { content: none; }
+  .editorial-article .keep-reading-item-list > li {
     margin: 0 !important; padding: 0.95rem 0 0.95rem 1.15rem !important;
     position: relative; border-top: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground)); line-height: 1.65;
   }
-  .editorial-article > .keep-reading-item-list > li::before {
+  .editorial-article .keep-reading-item-list > li::before {
     content: ""; position: absolute; left: 0; top: 1.55rem;
     width: 0.42rem; height: 0.42rem; transform: rotate(45deg);
     background: hsl(var(--accent));
   }
-  .editorial-article > .keep-reading-item:not(.keep-reading-item-list) {
+  .editorial-article .keep-reading-item:not(.keep-reading-item-list) {
     border-top: 1px solid hsl(var(--border));
   }
-  .editorial-article > .keep-reading-item-last {
+  .editorial-article .keep-reading-item-last {
     margin-bottom: 2.5em !important; padding-bottom: 1.35rem !important;
     border-bottom: 1px solid hsl(var(--accent) / 0.45);
   }
-  .editorial-article > .keep-reading-item a {
+  .editorial-article .keep-reading-item a {
     font-family: 'Instrument Serif', serif; font-size: 1.28rem; font-weight: 700;
     line-height: 1.25; color: hsl(var(--foreground)) !important;
     text-decoration: none !important; text-underline-offset: 4px;
   }
-  .editorial-article > .keep-reading-item a:hover {
+  .editorial-article .keep-reading-item a:hover {
     color: hsl(var(--accent)) !important; text-decoration: underline !important;
   }
   .editorial-article .keep-reading-link { display:flex !important; align-items:center; gap:1rem; width:100%; }
   .editorial-article img.keep-reading-thumb { width:84px !important; min-width:84px !important; max-width:84px !important; height:64px !important; min-height:64px !important; max-height:64px !important; flex:0 0 84px !important; object-fit:cover !important; border:1px solid hsl(var(--accent)/0.55); border-radius:6px !important; margin:0 !important; padding:0 !important; }
   .editorial-article .keep-reading-label { flex:1 1 auto !important; min-width:0; }
   .editorial-article .keep-reading-link::after { content:"›"; color:hsl(var(--accent)); font-size:1.6rem; }
-  .editorial-article > .keep-reading-item.has-keep-thumb { padding-left:1.6rem !important; }
-  .editorial-article > .keep-reading-item.has-keep-thumb::before,
+  .editorial-article .keep-reading-item.has-keep-thumb { padding-left:1.6rem !important; }
+  .editorial-article .keep-reading-item.has-keep-thumb::before,
   .editorial-article .keep-reading-item-list > li.has-keep-thumb::before { content:none; }
   .editorial-article .keep-reading-item-list > li.has-keep-thumb { padding-left:0 !important; }
   /* FAQ — elegant joined card rows for h3 questions and paragraph answers. */
@@ -563,15 +563,40 @@
     border-bottom: 1px solid hsl(var(--accent) / 0.45);
   }
   @media (max-width: 640px) {
-    .editorial-article > h2.keep-reading-title,
+    .editorial-article h2.keep-reading-title,
     .editorial-article > h2.faq-title { padding: 1.15rem 1.15rem 0.3rem !important; }
-    .editorial-article > .keep-reading-item { padding: 0.9rem 1.15rem 0.9rem 2.3rem !important; }
-    .editorial-article > .keep-reading-item.has-keep-thumb { padding-left:1.15rem !important; }
+    .editorial-article .keep-reading-item { padding: 0.9rem 1.15rem 0.9rem 2.3rem !important; }
+    .editorial-article .keep-reading-item.has-keep-thumb { padding-left:1.15rem !important; }
     .editorial-article img.keep-reading-thumb { width:72px !important; min-width:72px !important; max-width:72px !important; height:56px !important; min-height:56px !important; max-height:56px !important; flex:0 0 72px !important; }
     .editorial-article .keep-reading-link { gap:0.85rem; }
-    .editorial-article > .keep-reading-item::before { left: 1.15rem; }
-    .editorial-article > .keep-reading-item-list { padding: 0.2rem 1.15rem 0.45rem !important; }
+    .editorial-article .keep-reading-item::before { left: 1.15rem; }
+    .editorial-article .keep-reading-item-list { padding: 0.2rem 1.15rem 0.45rem !important; }
     .editorial-article > .faq-section-item { padding-left: 1.15rem !important; padding-right: 1.15rem !important; }
     .editorial-article > h3.faq-section-item-question { font-size: 1.32rem; }
   }
+}
+
+@layer components {
+  .editorial-article .faq-accordion { margin: 3em 0 2.5em; border: 1px solid hsl(var(--accent) / 0.45); background: hsl(var(--card)); padding: 1.35rem 1.6rem 0.6rem; }
+  .editorial-article .faq-accordion > h2.faq-title { margin: 0 0 0.35rem !important; padding: 0 !important; border: none; background: transparent; font-size: clamp(1.9rem, 5vw, 2.35rem); }
+  .editorial-article .faq-accordion > h2.faq-title::before { content: "Answers"; display: block; margin-bottom: 0.45rem; font-family: 'Work Sans', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent)); }
+  .editorial-article .faq-intro { color: hsl(var(--muted-foreground)); line-height: 1.75; }
+  .editorial-article .faq-row { border-top: 1px solid hsl(var(--border)); }
+  .editorial-article h3.faq-q { margin: 0 !important; }
+  .editorial-article .faq-btn { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 1rem; text-align: left; padding: 1.25rem 0; background: none; border: none; cursor: pointer; font-family: 'Instrument Serif', serif; font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: hsl(var(--foreground)); }
+  .editorial-article .faq-btn.is-open { color: hsl(var(--accent)); }
+  .editorial-article .faq-btn:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+  .editorial-article .faq-icon { flex: 0 0 auto; width: 1.4rem; height: 1.4rem; color: hsl(var(--accent)); }
+  .editorial-article .faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 250ms ease; }
+  .editorial-article .faq-panel.is-open { grid-template-rows: 1fr; }
+  .editorial-article .faq-panel[hidden] { display: none; }
+  .editorial-article .faq-panel-inner { overflow: hidden; min-height: 0; }
+  .editorial-article .faq-a { padding-bottom: 1.25rem; color: hsl(var(--muted-foreground)); line-height: 1.75; }
+  .editorial-article .faq-a p { margin: 0 0 1rem !important; }
+  @media (max-width: 640px) {
+    .editorial-article .faq-accordion { padding: 1.15rem 1.15rem 0.4rem; }
+    .editorial-article .faq-btn { font-size: 1.32rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .editorial-article .faq-panel { transition: none; } }
+  @media print { .editorial-article .faq-panel { display: block !important; } .editorial-article .faq-icon { display: none; } }
 }
