@@ -395,7 +395,7 @@
 /* Editorial article typography */
 @layer components {
   .editorial-article { color: hsl(var(--foreground)); }
-  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type::first-letter {
+  .editorial-article > div:first-of-type > p:first-of-type:not(.blog-disclosure):not(.blog-quick-answer)::first-letter {
     float: left; font-family: 'Instrument Serif', serif; font-size: 4.2em;
     line-height: 0.85; padding: 0.06em 0.12em 0 0; color: hsl(var(--accent));
   }
@@ -419,17 +419,18 @@
   .editorial-article ul, .editorial-article ol { margin: 0 0 1.25em; }
   .editorial-article .blog-toc { margin: 2em 0; padding: 1.25em; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
   .editorial-article .blog-toc a { text-decoration: none; font-size: 0.95rem; }
-  /* Disclosure — first paragraph styled as an editorial card */
-  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type {
+  /* Disclosure / Quick answer - tagged by actual text in BlogPost.tsx,
+     never by paragraph position, so the labels cannot mismatch. */
+  .editorial-article .blog-disclosure, .editorial-article .blog-quick-answer {
     padding: 1.25em 1.4em; margin-bottom: 2em;
     background: hsl(var(--secondary)); border-left: 3px solid hsl(var(--accent));
     font-size: 1.08em;
   }
-  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type::before {
+  .editorial-article .blog-disclosure::before {
     content: "Disclosure"; display: block; margin-bottom: 0.5em;
     font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent));
   }
-  .editorial-article > p:first-of-type, .editorial-article > div:first-of-type > p:first-of-type::first-letter { float: none; font-size: inherit; padding: 0; line-height: inherit; color: inherit; font-family: inherit; }
+  .editorial-article .blog-disclosure::first-letter, .editorial-article .blog-quick-answer::first-letter { float: none; font-size: inherit; padding: 0; line-height: inherit; color: inherit; font-family: inherit; }
   /* Quick Cheat Sheet card */
   .editorial-article .blog-cheatsheet {
     margin: 2em 0 !important; padding: 1.5em 1.6em !important; border-radius: 0 !important;

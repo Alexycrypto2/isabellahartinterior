@@ -173,6 +173,27 @@ const BlogPost = () => {
       });
     };
     tagSection('keep reading', 'keep-reading-title', 'keep-reading-item', 'keep-reading-item-last');
+    // Label by actual text, never by position: some posts start with
+    // Quick answer and have no disclosure paragraph, so first-paragraph
+    // styling mislabelled the quick answer as "Disclosure".
+    const paragraphs = Array.from(doc.querySelectorAll('p'));
+    const disclosure = paragraphs.find((item) =>
+      /^\s*(affiliate\s+)?disclosure\b/i.test(item.textContent ?? ''),
+    );
+    if (disclosure) {
+      disclosure.classList.add('blog-disclosure');
+    } else {
+      const inserted = doc.createElement('p');
+      inserted.classList.add('blog-disclosure');
+      inserted.textContent =
+        'Disclosure: This post contains affiliate links. If you buy through them, Isabelle Hart Interiors may earn a small commission at no extra cost to you. We only link products that fit the room and palette described.';
+      doc.body.insertBefore(inserted, doc.body.firstChild);
+    }
+    const quickHeading = Array.from(doc.querySelectorAll('h2')).find((item) =>
+      ['quick answer', 'the short answer', 'short answer'].includes(normalizeHeading(item.textContent)),
+    );
+    const quickAnswer = quickHeading?.nextElementSibling;
+    if (quickAnswer?.tagName === 'P') quickAnswer.classList.add('blog-quick-answer');
     // Keep Reading thumbnails: match /blog/<slug> to hero, hub fallback entryway
     const hubPost = allPosts?.find((item) => item.slug === 'entryway-ideas');
     doc.querySelectorAll('.keep-reading-item a').forEach((anchor) => {
