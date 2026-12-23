@@ -50,10 +50,36 @@ function faqJsonLd(content = "") {
   return items.length ? { "@context":"https://schema.org", "@type":"FAQPage", mainEntity: items.map(f=>({"@type":"Question",name:f.question,acceptedAnswer:{"@type":"Answer",text:f.answer}})) } : undefined;
 }
 
+// The prerendered text sits inside #root until React mounts and replaces it.
+// Unstyled, it flashed as raw text before the designed page loaded. So human
+// visitors see a branded loader instead; the article HTML stays in the page
+// for crawlers that don't run JavaScript (same content React then renders).
+// No-JS visitors, and anyone whose JS fails, get the article revealed styled.
+const PRERENDER_HEAD = `<style>
+[data-prerender]{display:none}
+.prerender-loader{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f7f5f0;color:#292623}
+.prerender-brand{font-family:'Instrument Serif',Georgia,serif;font-size:28px;letter-spacing:.02em;margin:0;text-align:center;padding:0 24px}
+.prerender-bar{width:120px;height:2px;background:rgba(41,38,35,.15);position:relative;overflow:hidden}
+.prerender-bar::after{content:"";position:absolute;inset:0;background:#292623;transform-origin:left;animation:prerender-slide 1.2s ease-in-out infinite}
+@keyframes prerender-slide{0%{transform:scaleX(0)}50%{transform:scaleX(1)}100%{transform:scaleX(0);transform-origin:right}}
+@media (prefers-reduced-motion:reduce){.prerender-bar::after{animation:none;transform:scaleX(1)}}
+body.prerender-revealed .prerender-loader{display:none}
+body.prerender-revealed [data-prerender]{display:block;max-width:760px;margin:0 auto;padding:48px 24px;font-family:Georgia,serif;line-height:1.7;color:#292623}
+[data-prerender] img{max-width:100%;height:auto}
+</style>
+<noscript><style>
+.prerender-loader{display:none}
+[data-prerender]{display:block;max-width:760px;margin:0 auto;padding:48px 24px;font-family:Georgia,serif;line-height:1.7;color:#292623}
+</style></noscript>
+<script>setTimeout(function(){if(document.querySelector('[data-prerender]'))document.body.classList.add('prerender-revealed')},8000)</script>`;
+
+const wrapPrerender = (inner: string) =>
+  `<div id="root"><div class="prerender-loader" aria-hidden="true"><p class="prerender-brand">Isabelle Hart Interiors</p><span class="prerender-bar"></span></div><div data-prerender>${inner}</div></div>`;
+
 async function main() {
   const shellPath = resolve("dist/index.html");
   if (!existsSync(shellPath)) return console.warn("prerender: dist/index.html missing, skipped");
-  const shell = readFileSync(shellPath, "utf8");
+  const shell = readFileSync(shellPath, "utf8").replace("</head>", `${PRERENDER_HEAD}</head>`);
 
   const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?select=title,slug,excerpt,content,meta_title,meta_description,image_url,og_image_url,created_at,updated_at&published=eq.true&order=created_at.desc`, {
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
@@ -62,7 +88,7 @@ async function main() {
 
   // Homepage: canonical + list of latest articles as crawlable links
   const list = posts.slice(0, 20).map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join("");
-  writeFileSync(shellPath, shell.replace('<div id="root"></div>', `<div id="root"><main><p>The Isabelle Hart Journal</p><h1>Beautiful spaces, thoughtfully styled.</h1><p>Home decor ideas, room-by-room styling guides, and interior design tips for rooms with warmth, character, and a point of view.</p><ul>${list}</ul></main></div>`));
+  writeFileSync(shellPath, shell.replace('<div id="root"></div>', wrapPrerender(`<main><p>The Isabelle Hart Journal</p><h1>Beautiful spaces, thoughtfully styled.</h1><p>Home decor ideas, room-by-room styling guides, and interior design tips for rooms with warmth, character, and a point of view.</p><ul>${list}</ul></main>`)));
 
   for (const p of posts) {
     const url = `${SITE}/blog/${p.slug}`;
@@ -77,7 +103,7 @@ async function main() {
       extraJsonLd: faqJsonLd(p.content || ""), jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, mainEntityOfPage: url, author: { "@type": "Organization", name: "Isabelle Hart Interiors" } },
     });
     // Article text inside #root; React replaces it on load for human visitors.
-    html = html.replace('<div id="root"></div>', `<div id="root"><article><h1>${esc(p.title)}</h1>${strip(p.content || "")}</article></div>`);
+    html = html.replace('<div id="root"></div>', wrapPrerender(`<article><h1>${esc(p.title)}</h1>${strip(p.content || "")}</article>`));
     const dir = resolve(`dist/blog/${p.slug}`);
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}/index.html`, html);
@@ -101,7 +127,7 @@ async function main() {
   for (const hub of hubs) {
     const url = `${SITE}/${hub.path}`;
     let html = setHead(shell, { title: hub.title, desc: hub.desc, url, type: "website" });
-    html = html.replace('<div id="root"></div>', `<div id="root"><main>${hub.body}</main></div>`);
+    html = html.replace('<div id="root"></div>', wrapPrerender(`<main>${hub.body}</main>`));
     const dir = resolve(`dist/${hub.path}`);
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}/index.html`, html);
