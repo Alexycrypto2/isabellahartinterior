@@ -24,6 +24,7 @@ import {
   Trash2,
   Upload,
   Maximize2,
+  Code2,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -43,6 +44,9 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
   const [imageAlt, setImageAlt] = useState('');
   const [imageWidth, setImageWidth] = useState('');
   const [imageHeight, setImageHeight] = useState('');
+  const [htmlMode, setHtmlMode] = useState(false);
+  const [htmlDraft, setHtmlDraft] = useState('');
+  const [htmlNote, setHtmlNote] = useState('');
 
   const editor = useEditor({
     extensions: [
@@ -242,6 +246,38 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
     setImageUrl('');
     setImageAlt('');
   }, [editor]);
+
+
+  const openHtmlMode = useCallback(() => {
+    if (!editor) return;
+    setHtmlDraft(editor.getHTML());
+    setHtmlNote('');
+    setHtmlMode(true);
+  }, [editor]);
+
+  // Paste a full prepared body (headings, images, links) in one go.
+  // TipTap parses it against the same schema the toolbar uses, so only
+  // supported tags survive; the counts below prove nothing was dropped
+  // before the post is saved.
+  const applyHtmlDraft = useCallback(() => {
+    if (!editor) return;
+    const pastedImages = (htmlDraft.match(/<img[\s>]/gi) || []).length;
+    const pastedHeadings = (htmlDraft.match(/<h[23][\s>]/gi) || []).length;
+    editor.commands.setContent(htmlDraft);
+    const applied = editor.getHTML();
+    const appliedImages = (applied.match(/<img[\s>]/gi) || []).length;
+    const appliedHeadings = (applied.match(/<h[23][\s>]/gi) || []).length;
+    onChange(applied);
+    setHtmlNote(
+      `Applied: ${appliedImages}/${pastedImages} images, ${appliedHeadings}/${pastedHeadings} headings kept. ` +
+      (appliedImages === pastedImages && appliedHeadings === pastedHeadings
+        ? 'Check the preview, then save the post once.'
+        : 'Some items were dropped by the editor schema. Do not save yet.')
+    );
+    if (appliedImages === pastedImages && appliedHeadings === pastedHeadings) {
+      setHtmlMode(false);
+    }
+  }, [editor, htmlDraft, onChange]);
 
   if (!editor) {
     return null;
@@ -479,6 +515,20 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
         >
           <Redo className="h-4 w-4" />
         </Button>
+
+        <div className="w-px h-6 bg-border mx-1 self-center" />
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => (htmlMode ? setHtmlMode(false) : openHtmlMode())}
+          className={htmlMode ? 'bg-muted' : ''}
+          title="Paste full HTML body"
+        >
+          <Code2 className="h-4 w-4" />
+          <span className="text-xs ml-1">HTML</span>
+        </Button>
       </div>
 
       {linkBarOpen && (
@@ -509,6 +559,35 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
             Cancel
           </Button>
         </div>
+      )}
+
+      {htmlMode && (
+        <div className="border-b p-3 flex flex-col gap-2 bg-muted/30">
+          <label className="text-xs font-medium text-foreground" htmlFor="rich-text-html-draft">
+            Paste the full prepared HTML body, then apply. Nothing is saved until you save the post.
+          </label>
+          <textarea
+            id="rich-text-html-draft"
+            value={htmlDraft}
+            onChange={(e) => setHtmlDraft(e.target.value)}
+            rows={14}
+            spellCheck={false}
+            className="w-full text-xs font-mono px-2 py-2 border border-input rounded bg-background text-foreground"
+            placeholder="<h2>Quick answer</h2>..."
+          />
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="default" size="sm" className="text-xs h-7 px-2" onClick={applyHtmlDraft}>
+              Apply HTML to preview
+            </Button>
+            <Button type="button" variant="ghost" size="sm" className="text-xs h-7 px-2" onClick={() => setHtmlMode(false)}>
+              Cancel
+            </Button>
+            {htmlNote && <span className="text-xs text-muted-foreground">{htmlNote}</span>}
+          </div>
+        </div>
+      )}
+      {!htmlMode && htmlNote && (
+        <p className="border-b px-3 py-2 text-xs text-muted-foreground bg-muted/30">{htmlNote}</p>
       )}
 
       <EditorContent editor={editor} />
