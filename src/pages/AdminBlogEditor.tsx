@@ -639,7 +639,7 @@ const AdminBlogEditor = () => {
           {/* Content */}
           <div className="space-y-2">
             <Label>Content *</Label>
-            <RichTextEditor content={content} onChange={setContent} onImageUpload={handleContentImageUpload} />
+            <RichTextEditor content={content} onChange={setContent} onImageUpload={handleContentImageUpload} postSlug={slug} />
           </div>
 
           <ArticleImageStudio content={content} onChange={setContent} />
