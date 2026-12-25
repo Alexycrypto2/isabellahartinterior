@@ -50,6 +50,18 @@ const PREPARED_REWRITES: Record<string, number> = {
   'interior-design-styles': 11,
   'diy-home-decor-fall': 9,
   'valentine-bedroom-ideas': 15,
+  'cozy-bedroom-ideas': 17,
+  'small-bedroom-ideas': 17,
+  'kitchen-decor-ideas': 17,
+  'dining-room-decor-ideas': 17,
+  'valentine-table-ideas': 13,
+  'burgundy-home-decor': 9,
+  'warm-earthy-living-room-ideas': 10,
+  'vintage-style-antique-decor-sustainable-home': 8,
+  'small-bathroom-decor-ideas': 15,
+  'powder-room-ideas': 15,
+  'biophilic-decor-spring-indoor-plants': 7,
+  'nature-decor-spring-textures-organic-home': 9,
 };
 
 const RichTextEditor = ({ content, onChange, onImageUpload, postSlug }: RichTextEditorProps) => {
