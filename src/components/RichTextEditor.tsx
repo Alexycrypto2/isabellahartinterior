@@ -32,9 +32,21 @@ interface RichTextEditorProps {
   content: string;
   onChange: (content: string) => void;
   onImageUpload?: (insertImage: (url: string, alt?: string) => void) => void;
+  // Slug of the post being edited. When a prepared rewrite body ships
+  // with the site for this exact slug, the HTML panel offers a one-click
+  // load instead of a manual paste.
+  postSlug?: string;
 }
 
-const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProps) => {
+// Prepared rewrite bodies shipped in public/rewrites/<slug>.html.
+// Expected image counts guard against loading a truncated/wrong file.
+const PREPARED_REWRITES: Record<string, number> = {
+  'organic-modern-living-room-ideas': 17,
+  'cozy-living-room-ideas': 17,
+  'warm-minimalist-bedroom-ideas': 15,
+};
+
+const RichTextEditor = ({ content, onChange, onImageUpload, postSlug }: RichTextEditorProps) => {
   const [editingLink, setEditingLink] = useState(false);
   const [linkBarOpen, setLinkBarOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
@@ -47,6 +59,7 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
   const [htmlMode, setHtmlMode] = useState(false);
   const [htmlDraft, setHtmlDraft] = useState('');
   const [htmlNote, setHtmlNote] = useState('');
+  const [loadingRewrite, setLoadingRewrite] = useState(false);
 
   const editor = useEditor({
     extensions: [
@@ -278,6 +291,41 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
       setHtmlMode(false);
     }
   }, [editor, htmlDraft, onChange]);
+
+  // Load the prepared rewrite for this exact post slug and apply it to
+  // the preview in one click. Nothing reaches the database until the
+  // post itself is saved, and the image count must match exactly.
+  const loadPreparedRewrite = useCallback(async () => {
+    if (!editor || !postSlug) return;
+    const expectedImages = PREPARED_REWRITES[postSlug];
+    if (!expectedImages) return;
+    setLoadingRewrite(true);
+    try {
+      const res = await fetch(`/rewrites/${postSlug}.html`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      const images = (html.match(/<img[\s>]/gi) || []).length;
+      if (images !== expectedImages) {
+        setHtmlNote(`Prepared rewrite NOT loaded: found ${images} images, expected ${expectedImages}. Do not save.`);
+        return;
+      }
+      editor.commands.setContent(html);
+      const applied = editor.getHTML();
+      const appliedImages = (applied.match(/<img[\s>]/gi) || []).length;
+      onChange(applied);
+      setHtmlDraft(applied);
+      setHtmlNote(
+        appliedImages === expectedImages
+          ? `Prepared rewrite loaded: ${appliedImages}/${expectedImages} images. Now save the post once, then check it live.`
+          : `Editor kept ${appliedImages}/${expectedImages} images. Do not save yet.`
+      );
+      if (appliedImages === expectedImages) setHtmlMode(false);
+    } catch (err) {
+      setHtmlNote(`Prepared rewrite failed to load (${err instanceof Error ? err.message : 'unknown error'}). Nothing changed.`);
+    } finally {
+      setLoadingRewrite(false);
+    }
+  }, [editor, postSlug, onChange]);
 
   if (!editor) {
     return null;
@@ -576,6 +624,11 @@ const RichTextEditor = ({ content, onChange, onImageUpload }: RichTextEditorProp
             placeholder="<h2>Quick answer</h2>..."
           />
           <div className="flex items-center gap-2">
+            {postSlug && PREPARED_REWRITES[postSlug] && (
+              <Button type="button" variant="default" size="sm" className="text-xs h-7 px-2" onClick={loadPreparedRewrite} disabled={loadingRewrite}>
+                {loadingRewrite ? 'Loading rewrite…' : `Load prepared rewrite (${PREPARED_REWRITES[postSlug]} images)`}
+              </Button>
+            )}
             <Button type="button" variant="default" size="sm" className="text-xs h-7 px-2" onClick={applyHtmlDraft}>
               Apply HTML to preview
             </Button>
