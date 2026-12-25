@@ -44,6 +44,12 @@ const PREPARED_REWRITES: Record<string, number> = {
   'organic-modern-living-room-ideas': 17,
   'cozy-living-room-ideas': 17,
   'warm-minimalist-bedroom-ideas': 15,
+  'entryway-ideas': 15,
+  'small-apartment-living-room-ideas': 17,
+  'winter-decor-after-christmas-cozy-ideas': 15,
+  'interior-design-styles': 11,
+  'diy-home-decor-fall': 9,
+  'valentine-bedroom-ideas': 15,
 };
 
 const RichTextEditor = ({ content, onChange, onImageUpload, postSlug }: RichTextEditorProps) => {
