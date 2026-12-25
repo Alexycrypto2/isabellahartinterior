@@ -47,7 +47,7 @@ const PREPARED_REWRITES: Record<string, number> = {
   'entryway-ideas': 15,
   'small-apartment-living-room-ideas': 17,
   'winter-decor-after-christmas-cozy-ideas': 15,
-  'interior-design-styles': 11,
+  'interior-design-styles': 12,
   'diy-home-decor-fall': 9,
   'valentine-bedroom-ideas': 15,
   'cozy-bedroom-ideas': 17,

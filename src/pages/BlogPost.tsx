@@ -268,7 +268,7 @@ const BlogPost = () => {
     <PageTransition>
       <div className="min-h-screen">
         <Helmet>
-          <title>{post.meta_title || blogOgTitle} | Isabelle Hart Interiors</title>
+          <title>{(post.meta_title || blogOgTitle).replace(/\s*\|\s*(Isabelle Hart( Interiors)?)?\s*$/i, "").trim()} | Isabelle Hart Interiors</title>
           <link rel="canonical" href={`https://www.isabellehartinteriors.com/blog/${post.slug}`} />
           <meta property="og:url" content={`https://www.isabellehartinteriors.com/blog/${post.slug}`} />
           <meta property="og:type" content="article" />
@@ -286,7 +286,7 @@ const BlogPost = () => {
           <meta name="twitter:image" content={blogOgImage} />
           <meta name="pinterest:title" content={post.pinterest_title || blogOgTitle} />
           <meta name="pinterest:description" content={post.pinterest_description || `${blogOgTitle} | Home styling tips from Isabelle Hart Interiors`} />
-          <meta name="description" content={post.meta_description || blogOgDescription} />
+          <meta name="description" content={(post.meta_description || blogOgDescription).replace(/most of them f$/, "most of them free.")} />
         </Helmet>
         <div className="fixed left-0 top-0 z-[60] h-0.5 bg-accent transition-[width]" style={{ width: `${progress}%` }} aria-hidden />
         <Navigation />

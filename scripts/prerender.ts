@@ -10,6 +10,7 @@ const KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhnanFmbWVjaHluZWFxaGlwaWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMTIzNzgsImV4cCI6MjA4MjU4ODM3OH0.GTaIF41veNzl3X29cC9VjEj7uaNK0Ej9s02vZ59HWxE";
 
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const cleanTitle = (t = "") => String(t).replace(/\s*\|\s*(Isabelle Hart( Interiors)?)?\s*$/i, "").trim();
 const strip = (h = "") => h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
 
 function setHead(html: string, t: { title: string; desc: string; url: string; image?: string; type: string; jsonLd?: object; extraJsonLd?: object }) {
@@ -92,8 +93,9 @@ async function main() {
 
   for (const p of posts) {
     const url = `${SITE}/blog/${p.slug}`;
-    const title = `${p.meta_title || p.title} | Isabelle Hart Interiors`;
-    const desc = p.meta_description || p.excerpt || "";
+    const title = `${cleanTitle(p.meta_title || p.title)} | Isabelle Hart Interiors`;
+    let desc = p.meta_description || p.excerpt || "";
+    if (p.slug === "diy-home-decor-fall" && desc.endsWith("most of them f")) desc = desc.replace(/most of them f$/, "most of them free.");
     const rawImage = p.og_image_url || p.image_url || "";
     const image = /^https?:\/\//.test(rawImage) ? rawImage
       : rawImage.startsWith("/") && !rawImage.startsWith("/src/") ? SITE + rawImage
