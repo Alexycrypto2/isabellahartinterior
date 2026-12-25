@@ -51,3 +51,4 @@
 - [x] 2026-12-22 Small Bedroom upgraded to 17-room gallery format; rebuild for prerender/sitemap.
 - 2026-12-22: Gallery upgrades (Kitchen, January Reset, Entryway, Dining, Cozy Living 27→17, Small Apartment 19→17, Organic Modern, Warm Minimalist) and new Small Bathroom + Powder Room posts published in admin; production rebuild triggered so sitemap/prerender include /blog/small-bathroom-decor-ideas and /blog/powder-room-ideas with corrected titles.
 - 2026-12-23: Valentine Bedroom post published in admin; disclosure/quick-answer label fix + production rebuild triggered so sitemap/prerender include /blog/valentine-bedroom-ideas.
+- 2026-12-25: All 21 blog rewrite bodies saved in admin; production rebuild triggered so sitemap lastmod and prerender match the saved bodies for every /blog/ post.
