@@ -168,6 +168,24 @@ const PrivacyPolicy = () => {
                   </p>
                 </div>
               )}
+
+              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6 mt-6">
+                <h2 className="font-display text-2xl font-medium text-foreground mt-10 mb-4">
+                  Advertising Cookies
+                </h2>
+                <p>
+                  Third-party vendors, including Google, use cookies to serve ads based on a visitor's previous visits to this website or other websites. Google's use of advertising cookies enables Google and its partners to serve ads to visitors based on their visit to this site and/or other sites on the internet.
+                </p>
+                <p>
+                  Visitors may opt out of personalised advertising by visiting{" "}
+                  <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Google Ads Settings</a>.
+                  Visitors may also opt out of a third-party vendor's use of cookies for personalised advertising by visiting{" "}
+                  <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">aboutads.info</a>.
+                </p>
+                <p>
+                  Other third-party ad vendors or ad networks may also serve ads on this site and use cookies or similar technologies to measure ad performance and, where consent is given, to personalise advertising. Each vendor's own privacy policy governs how it uses that data. Where required, we will ask for consent before advertising cookies are used.
+                </p>
+              </div>
             </div>
           </div>
         </main>

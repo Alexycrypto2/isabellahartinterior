@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     // Fetch active products
     const { data: products } = await supabase
       .from("products")
-      .select("slug, updated_at")
+      .select("slug, updated_at, description, affiliate_url, image_url")
       .eq("is_active", true)
       .order("updated_at", { ascending: false });
 
@@ -50,6 +50,7 @@ Deno.serve(async (req) => {
       { loc: "/contact", changefreq: "monthly", priority: "0.6" },
       { loc: "/disclosure", changefreq: "yearly", priority: "0.3" },
       { loc: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
+      { loc: "/terms", changefreq: "yearly", priority: "0.3" },
       { loc: "/shipping-policy", changefreq: "yearly", priority: "0.3" },
       { loc: "/returns-policy", changefreq: "yearly", priority: "0.3" },
     ];
@@ -74,9 +75,21 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Add product detail pages
+    // Add product detail pages — only specific, correctly-tagged Amazon
+    // products (same public-display gate as src/lib/affiliate.ts); thin,
+    // search-link and placeholder rows stay out of the sitemap.
+    const displayable = (x: any) => {
+      if (!x.image_url || x.image_url.includes("placeholder")) return false;
+      if (/paste your|sitestripe|placeholder|lorem ipsum|affiliate url\s*:/i.test(x.description || "")) return false;
+      try {
+        const u = new URL(x.affiliate_url);
+        return /(^|\.)amazon\.[a-z.]+$/.test(u.hostname) &&
+          u.searchParams.get("tag") === "isabelleharti-20" &&
+          /\/(dp|gp\/product|gp\/aw\/d)\/[A-Z0-9]{10}/i.test(u.pathname);
+      } catch { return false; }
+    };
     if (products) {
-      for (const product of products) {
+      for (const product of products.filter(displayable)) {
         urls.push(`  <url>
     <loc>${SITE_URL}/shop/${slugify(product.slug)}</loc>
     <lastmod>${new Date(product.updated_at).toISOString().split("T")[0]}</lastmod>

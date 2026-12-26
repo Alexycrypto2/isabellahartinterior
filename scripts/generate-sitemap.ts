@@ -25,7 +25,37 @@ async function main() {
     const res = await fetch(`https://${projectId}.supabase.co/functions/v1/sitemap`);
     const xml = await res.text();
     if (!res.ok || !xml.includes("<urlset")) throw new Error(`status ${res.status}`);
-    writeFileSync(resolve("public/sitemap.xml"), cleanSitemap(xml));
+    let out = cleanSitemap(xml);
+    // AdSense/thin-content guard: only specific, correctly-tagged Amazon
+    // product pages belong in the sitemap (same gate as the public shop,
+    // src/lib/affiliate.ts). Search/short links and placeholder rows stay out.
+    try {
+      const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhnanFmbWVjaHluZWFxaGlwaWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMTIzNzgsImV4cCI6MjA4MjU4ODM3OH0.GTaIF41veNzl3X29cC9VjEj7uaNK0Ej9s02vZ59HWxE";
+      const pr = await fetch(`https://${projectId}.supabase.co/rest/v1/products?select=slug,description,affiliate_url,image_url&is_active=eq.true`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+      });
+      const products: any[] = pr.ok ? await pr.json() : [];
+      const keep = new Set(products.filter((x) => {
+        if (!x.image_url || x.image_url.includes("placeholder")) return false;
+        if (/paste your|sitestripe|placeholder|lorem ipsum|affiliate url\s*:/i.test(x.description || "")) return false;
+        try {
+          const u = new URL(x.affiliate_url);
+          return /(^|\.)amazon\.[a-z.]+$/.test(u.hostname) &&
+            u.searchParams.get("tag") === "isabelleharti-20" &&
+            /\/(dp|gp\/product|gp\/aw\/d)\/[A-Z0-9]{10}/i.test(u.pathname);
+        } catch { return false; }
+      }).map((x) => slugify(x.slug)));
+      if (keep.size) {
+        out = out.replace(/\s*<url>\s*<loc>https:\/\/www\.isabellehartinteriors\.com\/shop\/([^<]+)<\/loc>[\s\S]*?<\/url>/g,
+          (m, slug) => (keep.has(slug) ? m : ""));
+      }
+    } catch (e) { console.warn("sitemap: shop filter skipped", e); }
+    if (!out.includes("/terms</loc>")) {
+      out = out.replace("</urlset>",
+        `  <url>\n    <loc>https://www.isabellehartinteriors.com/terms</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>\n</urlset>`);
+    }
+    writeFileSync(resolve("public/sitemap.xml"), out);
     console.log("sitemap.xml written");
   } catch (e) {
     console.warn("sitemap: fetch failed, keeping existing file", e);

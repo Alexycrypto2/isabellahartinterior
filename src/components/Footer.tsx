@@ -199,6 +199,11 @@ const Footer = () => {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/terms" className="text-muted-foreground hover:text-accent transition-colors text-sm">
+                    Terms of Use
+                  </Link>
+                </li>
+                <li>
                   <Link to="/shipping-policy" className="text-muted-foreground hover:text-accent transition-colors text-sm">
                     Shipping Policy
                   </Link>
