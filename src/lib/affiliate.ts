@@ -22,3 +22,20 @@ export function isDisplayableProduct(p: {
     return false;
   }
 }
+
+/** Strip internal admin/placeholder lines that must never render publicly
+ *  (e.g. "Affiliate URL: (paste your SiteStripe ... link here)", Price:/Badge:
+ *  import notes). Keeps the real reader-facing description. */
+export function cleanProductDescription(text?: string | null): string {
+  if (!text) return "";
+  return text
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(affiliate url|primary category|room categories|badge|original price|price|rating|number of reviews)\s*:/i.test(line))
+    .filter((line) => !/paste your|sitestripe|placeholder|lorem ipsum/i.test(line))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export const hasPlaceholderText = (text?: string | null): boolean =>
+  !!text && /paste your|sitestripe|placeholder|lorem ipsum|affiliate url\s*:/i.test(text);

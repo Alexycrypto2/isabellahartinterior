@@ -56,6 +56,7 @@ const AdminProductCategories = lazy(() => import("./pages/AdminProductCategories
 const AdminPinGenerator = lazy(() => import("./pages/AdminPinGenerator"));
 const AdminChatDashboard = lazy(() => import("./pages/AdminChatDashboard"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const Terms = lazy(() => import("./pages/Terms"));
 const ShippingPolicy = lazy(() => import("./pages/ShippingPolicy"));
 const ReturnsPolicy = lazy(() => import("./pages/ReturnsPolicy"));
 
@@ -120,6 +121,7 @@ const AnimatedRoutes = () => {
           <Route path="/admin/pin-generator" element={<ProtectedAdminRoute><AdminPinGenerator /></ProtectedAdminRoute>} />
           <Route path="/admin/chat" element={<ProtectedAdminRoute><AdminChatDashboard /></ProtectedAdminRoute>} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/shipping-policy" element={<ShippingPolicy />} />
           <Route path="/returns-policy" element={<ReturnsPolicy />} />
           <Route path="/reset-password" element={<ResetPassword />} />

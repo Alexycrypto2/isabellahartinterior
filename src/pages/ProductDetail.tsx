@@ -15,6 +15,7 @@ import { useCart } from "@/hooks/useCart";
 import { trackProductClick } from "@/lib/analytics";
 import { withUtm } from "@/lib/utm";
 import { resolveImageUrl } from "@/lib/imageResolver";
+import { cleanProductDescription } from "@/lib/affiliate";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, ShoppingCart, ChevronRight, ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,7 +40,7 @@ const ProductDetail = () => {
   const productUrl = product ? `${window.location.origin}/shop/${product.slug}` : "";
 
   const ogTitle = product ? product.name : "";
-  const ogDescription = product ? product.description : "";
+  const ogDescription = product ? cleanProductDescription(product.meta_description || product.description) : "";
   const ogImage = product ? resolveImageUrl(product.image_url) : "";
 
   if (isLoading) {
@@ -89,7 +90,7 @@ const ProductDetail = () => {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    description: product.description,
+    description: cleanProductDescription(product.description),
     image: imageUrl,
     url: productUrl,
   };
@@ -99,6 +100,7 @@ const ProductDetail = () => {
       <div className="min-h-screen">
         <Helmet>
           <title>{ogTitle} | Isabelle Hart Interiors</title>
+          <meta name="robots" content="noindex, follow" />
           <meta property="og:type" content="website" />
           <meta property="og:title" content={ogTitle} />
           <meta property="og:description" content={ogDescription} />
@@ -173,7 +175,7 @@ const ProductDetail = () => {
 
                 {/* Description */}
                 <p className="text-muted-foreground leading-relaxed mb-8">
-                  {product.meta_description || product.description}
+                  {cleanProductDescription(product.meta_description || product.description)}
                 </p>
 
                 {/* Actions */}

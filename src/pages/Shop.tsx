@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { trackProductClick } from "@/lib/analytics";
 import { withUtm } from "@/lib/utm";
+import { cleanProductDescription } from "@/lib/affiliate";
 import { useSiteSetting } from "@/hooks/useSiteSettings";
 import { resolveImageUrl } from "@/lib/imageResolver";
 import {
@@ -102,7 +103,7 @@ const Shop = () => {
       const query = searchQuery.toLowerCase();
       result = result.filter(p => 
         p.name.toLowerCase().includes(query) ||
-        p.description.toLowerCase().includes(query) ||
+        cleanProductDescription(p.description).toLowerCase().includes(query) ||
         p.category.toLowerCase().includes(query)
       );
     }
@@ -125,7 +126,7 @@ const Shop = () => {
     const quickViewProduct: QuickViewProduct = {
       id: product.id,
       name: product.name,
-      description: product.description,
+      description: cleanProductDescription(product.description),
       price: "",
       originalPrice: undefined,
       category: product.category,
@@ -149,7 +150,7 @@ const Shop = () => {
       item: {
         "@type": "Product",
         name: product.name,
-        description: product.description,
+        description: cleanProductDescription(product.description),
         image: resolveImageUrl(product.image_url),
         url: `${window.location.origin}/shop/${product.slug}`,
       },
