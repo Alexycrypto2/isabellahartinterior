@@ -53,3 +53,4 @@
 - 2026-12-23: Valentine Bedroom post published in admin; disclosure/quick-answer label fix + production rebuild triggered so sitemap/prerender include /blog/valentine-bedroom-ideas.
 - 2026-12-25: All 21 blog rewrite bodies saved in admin; production rebuild triggered so sitemap lastmod and prerender match the saved bodies for every /blog/ post.
 - 2026-12-25: Final admin pass saved (Interior Styles 12/12 images, Nature retitled to 9-count, DIY meta completed, meta title suffix cleanup); production rebuild triggered so sitemap lastmod and prerender match the saved bodies.
+- 2026-12-28: Laundry Room Ideas post published in admin (15 rooms, 15 body images + hero); production rebuild triggered so sitemap/prerender include /blog/laundry-room-ideas.
