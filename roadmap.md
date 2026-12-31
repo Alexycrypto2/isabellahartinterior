@@ -56,3 +56,4 @@
 - 2026-12-28: Laundry Room Ideas post published in admin (15 rooms, 15 body images + hero); production rebuild triggered so sitemap/prerender include /blog/laundry-room-ideas.
 - 2026-12-29: Guest Bedroom Ideas post published in admin (15 rooms, 15 body images + hero); production rebuild triggered so sitemap/prerender include /blog/guest-bedroom-ideas.
 - [x] 2026-12-30 Published how-to blog /blog/how-to-make-small-bedroom-look-bigger (rotation: how-to/rules after Dec 29 gallery); rebuild for sitemap/prerender.
+- [x] 2026-12-31 Published copy-the-look blog /blog/entryway-console-table-decor (rotation: copy-the-look after Dec 30 how-to); rebuild for sitemap/prerender.
