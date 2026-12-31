@@ -4,6 +4,13 @@
 # Soft 404 legacy duplicate pages -> canonical pages
 /about-2  /about  301
 /about-2/  /about  301
+/about-2/blog  /blog  301
+/about-2/blog/  /blog  301
+/about-2/blog/post  /blog  301
+/about-2/blog/post/  /blog  301
+/about-2/blog/post-2  /blog  301
+/about-2/blog/post-2/  /blog  301
+/about-2/*  /about  301
 /blog-2  /blog  301
 /blog-2/  /blog  301
 /contact-2  /contact  301
