@@ -1,4 +1,38 @@
 # Legacy messy product slugs -> clean canonical slugs
 /shop/Utopia%20Bedding%20Throw%20Pillows  /shop/utopia-bedding-throw-pillows  301
 /shop/Slim%20Black%20Frame%20Full%20Length%20Floor%20Mirror  /shop/slim-black-frame-full-length-floor-mirror  301
+# Soft 404 legacy duplicate pages -> canonical pages
+/about-2  /about  301
+/about-2/  /about  301
+/blog-2  /blog  301
+/blog-2/  /blog  301
+/contact-2  /contact  301
+/contact-2/  /contact  301
+/shop-2  /shop  301
+/shop-2/  /shop  301
+/home-2  /  301
+/home-2/  /  301
+/about-us  /about  301
+/about-us/  /about  301
+/privacy-policy-2  /privacy-policy  301
+/privacy-policy-2/  /privacy-policy  301
+/terms-2  /terms  301
+/terms-2/  /terms  301
+/disclosure-2  /disclosure  301
+/disclosure-2/  /disclosure  301
+/inspiration-2  /inspiration  301
+/inspiration-2/  /inspiration  301
+/rooms-2  /rooms  301
+/rooms-2/  /rooms  301
+/decor-ideas-2  /decor-ideas  301
+/decor-ideas-2/  /decor-ideas  301
+# Old dead-link blog slugs (soft 404 in Search Console) -> current posts
+/blog/27-cozy-living-room-ideas-that-make-a-home-feel-expensive  /blog/cozy-living-room-ideas  301
+/blog/27-cozy-living-room-ideas-that-make-a-home-feel-expensive/  /blog/cozy-living-room-ideas  301
+/blog/how-to-create-a-warm-minimalist-bedroom  /blog/warm-minimalist-bedroom-ideas  301
+/blog/how-to-create-a-warm-minimalist-bedroom/  /blog/warm-minimalist-bedroom-ideas  301
+/blog/organic-modern-living-room  /blog/organic-modern-living-room-ideas  301
+/blog/organic-modern-living-room/  /blog/organic-modern-living-room-ideas  301
+/blog/hygge-home-decor  /blog/cozy-living-room-ideas  301
+/blog/hygge-home-decor/  /blog/cozy-living-room-ideas  301
 /*    /index.html   200
