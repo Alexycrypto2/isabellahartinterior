@@ -3,6 +3,7 @@
 // the real title, description, canonical, Open Graph tags and article text.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import { resolve } from "path";
+import { AUTHOR_NAME, AUTHOR_URL, breadcrumbJsonLd, latestDate, metaDescription, metaTitle, methodologyHtml, quickAnswerFor, showUpdated } from "../src/lib/seo";
 
 const SITE = "https://www.isabellehartinteriors.com";
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://hgjqfmechyneaqhipilt.supabase.co";
@@ -10,10 +11,9 @@ const KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhnanFmbWVjaHluZWFxaGlwaWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMTIzNzgsImV4cCI6MjA4MjU4ODM3OH0.GTaIF41veNzl3X29cC9VjEj7uaNK0Ej9s02vZ59HWxE";
 
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const cleanTitle = (t = "") => String(t).replace(/\s*\|\s*(Isabelle Hart( Interiors)?)?\s*$/i, "").trim();
 const strip = (h = "") => h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
 
-function setHead(html: string, t: { title: string; desc: string; url: string; image?: string; type: string; jsonLd?: object; extraJsonLd?: object }) {
+function setHead(html: string, t: { title: string; desc: string; url: string; image?: string; type: string; jsonLd?: object; extraJsonLd?: object | object[] }) {
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(t.desc)}">`)
@@ -31,7 +31,7 @@ function setHead(html: string, t: { title: string; desc: string; url: string; im
       .replace(/<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${esc(t.image)}" />`)
       .replace(/<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${esc(t.image)}" />`);
   }
-  if (t.extraJsonLd) extra += `<script type="application/ld+json">${JSON.stringify(t.extraJsonLd).replace(/</g, "\\u003c")}</script>`;
+  for (const ld of [t.extraJsonLd].flat().filter(Boolean)) extra += `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
   if (t.jsonLd) extra += `<script type="application/ld+json">${JSON.stringify(t.jsonLd).replace(/</g, "\\u003c")}</script>`;
   return out.replace("</head>", `${extra}</head>`);
 }
@@ -43,7 +43,7 @@ function faqJsonLd(content = "") {
   const legacy = /<div class="faq-item"[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)<\/div>/gi;
   let m; while ((m = legacy.exec(content))) { const q=decode(m[1]), a=decode(m[2]); if(q&&a) items.push({question:q,answer:a}); }
   if (!items.length) {
-    const sec = content.match(/<h2[^>]*>[^<]*(?:frequently asked questions|faq)[^<]*<\/h2>([\s\S]*?)(?=<h2[\s>]|$)/i);
+    const sec = content.match(/<h2[^>]*>[^<]*(?:frequently asked questions|faq|questions)[^<]*<\/h2>([\s\S]*?)(?=<h2[\s>]|$)/i);
     if (sec) { const re=/<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3[\s>]|$)/gi; while((m=re.exec(sec[1]))){const q=decode(m[1]),a=decode(m[2]); if(q&&a) items.push({question:q,answer:a});}
       if (!items.length) { const re3=/<p[^>]*>([^<]{10,200}\?)\s+([^<]+)<\/p>/gi; while((m=re3.exec(sec[1]))){const q=decode(m[1]),a=decode(m[2]); if(q&&a) items.push({question:q,answer:a});} }
       if (!items.length) { const re2=/<p[^>]*>([^<]*\?)<\/p>([\s\S]*?)(?=<p[^>]*>[^<]*\?<\/p>|$)/gi; while((m=re2.exec(sec[1]))){const q=decode(m[1]),a=decode(m[2]); if(q&&a&&q.length<200) items.push({question:q,answer:a});} } }
@@ -82,7 +82,7 @@ async function main() {
   if (!existsSync(shellPath)) return console.warn("prerender: dist/index.html missing, skipped");
   const shell = readFileSync(shellPath, "utf8").replace("</head>", `${PRERENDER_HEAD}</head>`);
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?select=title,slug,excerpt,content,meta_title,meta_description,image_url,og_image_url,created_at,updated_at&published=eq.true&order=created_at.desc`, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?select=title,slug,excerpt,content,meta_title,meta_description,image_url,og_image_url,created_at,updated_at,author,room,category&published=eq.true&order=created_at.desc`, {
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
   });
   const posts: any[] = res.ok ? await res.json() : [];
@@ -93,19 +93,30 @@ async function main() {
 
   for (const p of posts) {
     const url = `${SITE}/blog/${p.slug}`;
-    const title = `${cleanTitle(p.meta_title || p.title)} | Isabelle Hart Interiors`;
-    let desc = p.meta_description || p.excerpt || "";
-    if (p.slug === "diy-home-decor-fall" && desc.endsWith("most of them f")) desc = desc.replace(/most of them f$/, "most of them free.");
+    const title = metaTitle(p.slug, p.meta_title, p.title);
+    const desc = metaDescription(p.slug, p.meta_description, p.excerpt);
     const rawImage = p.og_image_url || p.image_url || "";
     const image = /^https?:\/\//.test(rawImage) ? rawImage
       : rawImage.startsWith("/") && !rawImage.startsWith("/src/") ? SITE + rawImage
       : `${SITE}/og-default.png`;
     let html = setHead(shell, {
       title, desc, url, image, type: "article",
-      extraJsonLd: faqJsonLd(p.content || ""), jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, mainEntityOfPage: url, author: { "@type": "Organization", name: "Isabelle Hart Interiors" } },
+      extraJsonLd: [faqJsonLd(p.content || ""), breadcrumbJsonLd(p.slug, p.title, p.room)].filter(Boolean), jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", "@id": url, headline: p.title, description: desc, image, datePublished: p.created_at, dateModified: latestDate(p.created_at, p.updated_at), mainEntityOfPage: url, articleSection: p.category, author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL }, publisher: { "@type": "Organization", name: "Isabelle Hart Interiors", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/og-default.png` } } },
     });
     // Article text inside #root; React replaces it on load for human visitors.
-    html = html.replace('<div id="root"></div>', wrapPrerender(`<article><h1>${esc(p.title)}</h1>${strip(p.content || "")}</article>`));
+    // Crawler-visible breadcrumbs, byline and dates, plus the same quick
+    // answer / methodology the React page injects.
+    const fmt = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const crumbs = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a>${p.room ? ` / <a href="/rooms/${p.room}">${esc(p.room.replace(/-/g, " "))}</a>` : ""} / <span>${esc(p.title)}</span></nav>`;
+    const byline = `<p>Posted by <a href="/about">${AUTHOR_NAME}</a> · Published <time datetime="${p.created_at}">${fmt(p.created_at)}</time>${showUpdated(p.created_at, p.updated_at) ? ` · Updated <time datetime="${p.updated_at}">${fmt(p.updated_at)}</time>` : ""}</p>`;
+    let body = strip(p.content || "");
+    const quick = /<h2[^>]*>[^<]*(quick answer|short answer)/i.test(body) ? "" : quickAnswerFor(p.slug);
+    if (quick) body = body.replace(/(<p[^>]*>\s*(?:affiliate\s+)?disclosure[\s\S]*?<\/p>)/i, `$1<h2>Quick answer</h2><p>${esc(quick)}</p>`);
+    if (!/how we chose/i.test(body)) {
+      const faqAt = body.search(/<h2[^>]*>[^<]*(frequently asked questions|faq|questions|keep reading)[^<]*<\/h2>/i);
+      body = faqAt >= 0 ? body.slice(0, faqAt) + methodologyHtml(p.room, p.category) + body.slice(faqAt) : body + methodologyHtml(p.room, p.category);
+    }
+    html = html.replace('<div id="root"></div>', wrapPrerender(`<article>${crumbs}<h1>${esc(p.title)}</h1>${byline}${body}</article>`));
     const dir = resolve(`dist/blog/${p.slug}`);
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}/index.html`, html);
@@ -126,6 +137,7 @@ async function main() {
     { path: "shop-my-finds", title: "Shop My Finds | Isabelle Hart Interiors", desc: "A thoughtfully edited directory of useful, beautiful pieces for the rooms you live in.", body: `<h1>Shop My Finds</h1><p>A thoughtfully edited directory of useful, beautiful pieces for the rooms you live in.</p><p><a href="/shop">Browse all finds</a></p><ul>${articleLinks}</ul>` },
     { path: "privacy-policy", title: "Privacy Policy | Isabelle Hart Interiors", desc: "How Isabelle Hart Interiors collects and uses information, including advertising cookies and how to opt out of personalised advertising.", body: `<h1>Privacy Policy</h1><p>Isabelle Hart Interiors operates isabellehartinteriors.com. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website.</p><h2>Advertising Cookies</h2><p>Third-party vendors, including Google, use cookies to serve ads based on a visitor's previous visits to this website or other websites. Google's use of advertising cookies enables Google and its partners to serve ads to visitors based on their visit to this site and/or other sites on the internet.</p><p>Visitors may opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads">Google Ads Settings</a>. Visitors may also opt out of a third-party vendor's use of cookies for personalised advertising by visiting <a href="https://www.aboutads.info/choices/">aboutads.info</a>.</p><p>Other third-party ad vendors or ad networks may also serve ads on this site and use cookies or similar technologies to measure ad performance and, where consent is given, to personalise advertising. Where required, we will ask for consent before advertising cookies are used.</p><p>We use our own first-party analytics and Amazon Associates affiliate cookies as described on the full policy page. Questions: <a href="/contact">contact us</a>.</p>` },
     { path: "terms", title: "Terms of Use | Isabelle Hart Interiors", desc: "Terms of Use for Isabelle Hart Interiors: editorial content, affiliate links, advertising, intellectual property and acceptable use.", body: `<h1>Terms of Use</h1><p>By visiting or using isabellehartinteriors.com, you agree to these Terms of Use.</p><h2>Editorial Content</h2><p>Our articles and styling guides are for general inspiration and information. Check dimensions, materials and care instructions with the seller before buying.</p><h2>Affiliate Links and Shopping</h2><p>Isabelle Hart Interiors is a participant in the Amazon Services LLC Associates Program. Some links are affiliate links and we may earn a small commission at no extra cost to you. Prices and availability are confirmed on the seller's page.</p><h2>Advertising</h2><p>This site may display advertising served by third-party vendors, including Google. See our <a href="/privacy-policy">Privacy Policy</a> for advertising cookies and opt-out choices.</p><h2>Intellectual Property</h2><p>Text, layout and original imagery belong to Isabelle Hart Interiors unless stated otherwise. Share links and save images to Pinterest for personal use; do not republish whole articles without written permission.</p><p>Questions: <a href="/contact">contact us</a>.</p>` },
+    { path: "about", title: "About Isabelle Hart Interiors — Who Writes and Checks Our Guides", desc: "Who writes Isabelle Hart Interiors, how we choose and check every decorating guide, and the measurements, palettes and honesty standard behind the journal.", body: `<h1>About Isabelle Hart Interiors</h1><h2>Who writes Isabelle Hart Interiors</h2><p>I'm Isabelle Hart, the editor behind Isabelle Hart Interiors, an editorial journal of room-by-room decorating guides built on real measurements, honest palettes and nothing made up.</p><h2>How we choose and check our guides</h2><p>Each guide starts with what people are actually searching for — a room, a style and a real problem. Counts must match the title, images must match the section they sit in, and anything that reads as filler is rewritten or cut. Isabelle Hart Interiors is AI-assisted and edited to our standard before publishing; room images are editorial inspiration, not photographs of the exact products linked.</p><ul>${articleLinks}</ul>` },
     { path: "inspiration", title: "Inspiration | Isabelle Hart Interiors", desc: "Interior inspiration, room ideas, and styling details for a home with warmth and character.", body: `<h1>Inspiration</h1><p>Interior inspiration and room ideas for a home with warmth and character.</p><ul>${articleLinks}</ul>` },
   ];
   for (const hub of hubs) {

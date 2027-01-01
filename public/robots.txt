@@ -1,16 +1,89 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /developer
 
 Sitemap: https://www.isabellehartinteriors.com/sitemap.xml
