@@ -600,4 +600,28 @@
   }
   @media (prefers-reduced-motion: reduce) { .editorial-article .faq-panel { transition: none; } }
   @media print { .editorial-article .faq-panel { display: block !important; } .editorial-article .faq-icon { display: none; } }
+
+  /* At a glance — one elegant clickable card on every post; rows jump to sections. */
+  .editorial-article .glance-box { margin: 2.5em 0; border: 1px solid hsl(var(--accent) / 0.45); background: hsl(var(--card)); padding: 1.35rem 1.6rem 0.6rem; }
+  .editorial-article .glance-box > h2.glance-title { margin: 0 !important; padding: 0 !important; border: none; background: transparent; font-size: clamp(1.9rem, 5vw, 2.35rem); }
+  .editorial-article .glance-box > h2.glance-title::before { content: "In this guide"; display: block; margin-bottom: 0.45rem; font-family: 'Work Sans', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--accent)); }
+  .editorial-article .glance-hint { margin: 0.35rem 0 0.9rem !important; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
+  .editorial-article .glance-list { list-style: none !important; margin: 0 !important; padding: 0 !important; }
+  .editorial-article .glance-row { margin: 0 !important; border-top: 1px solid hsl(var(--border)); }
+  .editorial-article .glance-link { display: flex; align-items: center; gap: 1rem; min-height: 52px; padding: 0.85rem 0.5rem; margin: 0 -0.5rem; text-decoration: none !important; color: hsl(var(--foreground)) !important; transition: background 160ms ease; }
+  .editorial-article .glance-link:hover, .editorial-article .glance-link:active { background: hsl(var(--secondary)); }
+  .editorial-article .glance-link:hover .glance-name { color: hsl(var(--accent)); }
+  .editorial-article .glance-link:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  .editorial-article .glance-num { flex: 0 0 auto; width: 2rem; height: 2rem; display: grid; place-items: center; border: 1px solid hsl(var(--accent) / 0.55); border-radius: 999px; font-family: 'Instrument Serif', serif; font-size: 1rem; color: hsl(var(--accent)); }
+  .editorial-article .glance-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .editorial-article .glance-name { font-family: 'Instrument Serif', serif; font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+  .editorial-article .glance-detail { font-size: 0.9rem; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+  .editorial-article .glance-arrow { flex: 0 0 auto; font-size: 1.5rem; line-height: 1; color: hsl(var(--accent)); }
+  .editorial-article h2[id], .editorial-article h3[id] { scroll-margin-top: 110px; }
+  @media (max-width: 640px) {
+    .editorial-article .glance-box { padding: 1.15rem 1.15rem 0.4rem; }
+    .editorial-article .glance-name { font-size: 1.18rem; }
+    .editorial-article .glance-link { gap: 0.8rem; padding: 0.8rem 0.35rem; margin: 0 -0.35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .editorial-article .glance-link { transition: none; } }
 }
