@@ -51,6 +51,18 @@ async function main() {
           (m, slug) => (keep.has(slug) ? m : ""));
       }
     } catch (e) { console.warn("sitemap: shop filter skipped", e); }
+    // Room and style hub pages are indexable but missing from the edge
+    // sitemap; append any that are absent (blogs already carry lastmod).
+    const hubs = [
+      ...["living-room","bedroom","kitchen","bathroom","dining","home-office","entryway","small-spaces","outdoor"].map((x) => `/rooms/${x}`),
+      ...["modern","minimalist","japandi","scandinavian","organic-modern","contemporary","traditional","quiet-luxury","warm-minimalism"].map((x) => `/style-guides/${x}`),
+    ];
+    for (const hub of hubs) {
+      if (!out.includes(`${hub}</loc>`)) {
+        out = out.replace("</urlset>",
+          `  <url>\n    <loc>https://www.isabellehartinteriors.com${hub}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n</urlset>`);
+      }
+    }
     if (!out.includes("/terms</loc>")) {
       out = out.replace("</urlset>",
         `  <url>\n    <loc>https://www.isabellehartinteriors.com/terms</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>\n</urlset>`);

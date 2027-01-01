@@ -14,7 +14,8 @@ import GlanceBox from "@/components/blog/GlanceBox";
 import { parseFaq } from "@/lib/faq";
 import { parseGlance } from "@/lib/glance";
 import { useBlogPostBySlug, usePublishedBlogPosts } from "@/hooks/useBlogPosts";
-import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, Clock } from "lucide-react";
+import { AUTHOR_NAME, AUTHOR_URL, SITE, breadcrumbItems, breadcrumbJsonLd, canonicalAuthor, latestDate, metaDescription, metaTitle, methodologyHtml, quickAnswerFor, showUpdated } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trackBlogView } from "@/lib/analytics";
@@ -213,6 +214,31 @@ const BlogPost = () => {
       anchor.classList.add('keep-reading-link');
       anchor.closest('.keep-reading-item, li')?.classList.add('has-keep-thumb');
     });
+    // Quick answer: posts published without one get the bespoke answer
+    // written for them in lib/seo, placed right after the disclosure.
+    const hasQuick = Array.from(doc.querySelectorAll('h2')).some((item) =>
+      ['quick answer', 'the short answer', 'short answer'].includes(normalizeHeading(item.textContent)),
+    );
+    const quickText = hasQuick ? '' : quickAnswerFor(post.slug);
+    if (quickText) {
+      const h = doc.createElement('h2'); h.textContent = 'Quick answer';
+      const para = doc.createElement('p'); para.classList.add('blog-quick-answer'); para.textContent = quickText;
+      const anchor = doc.querySelector('.blog-disclosure');
+      if (anchor?.nextSibling) { doc.body.insertBefore(para, anchor.nextSibling); doc.body.insertBefore(h, para); }
+      else { doc.body.insertBefore(para, doc.body.firstChild); doc.body.insertBefore(h, para); }
+    }
+    // Methodology on every guide, before the FAQ / Keep Reading section.
+    if (!Array.from(doc.querySelectorAll('h2')).some((item) => normalizeHeading(item.textContent).startsWith('how we chose'))) {
+      const tpl = doc.createElement('template');
+      tpl.innerHTML = methodologyHtml(post.room, post.category);
+      const faqHeading = Array.from(doc.querySelectorAll('h2')).find((item) => {
+        const n = normalizeHeading(item.textContent);
+        return n === 'faq' || n.includes('frequently asked questions') || n.endsWith(' questions') || n.startsWith('questions ') || n === 'keep reading';
+      });
+      Array.from(tpl.content.childNodes).forEach((node) => {
+        if (faqHeading) doc.body.insertBefore(node, faqHeading); else doc.body.appendChild(node);
+      });
+    }
     return doc.body.innerHTML;
   };
 
@@ -238,15 +264,19 @@ const BlogPost = () => {
     description: post.excerpt,
     image: resolveImageUrl(post.image_url),
     datePublished: post.created_at,
-    dateModified: post.updated_at,
+    dateModified: latestDate(post.created_at, post.updated_at),
     author: {
       "@type": "Person",
-      name: "Isabelle Hart",
+      name: AUTHOR_NAME,
+      url: AUTHOR_URL,
     },
     publisher: {
       "@type": "Organization",
       name: "Isabelle Hart Interiors",
+      url: SITE,
+      logo: { "@type": "ImageObject", url: `${SITE}/og-default.png` },
     },
+    articleSection: post.category,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": window.location.href,
@@ -271,7 +301,7 @@ const BlogPost = () => {
     <PageTransition>
       <div className="min-h-screen">
         <Helmet>
-          <title>{(post.meta_title || blogOgTitle).replace(/\s*\|\s*(Isabelle Hart( Interiors)?)?\s*$/i, "").trim()} | Isabelle Hart Interiors</title>
+          <title>{metaTitle(post.slug, post.meta_title, post.title)}</title>
           <link rel="canonical" href={`https://www.isabellehartinteriors.com/blog/${post.slug}`} />
           <meta property="og:url" content={`https://www.isabellehartinteriors.com/blog/${post.slug}`} />
           <meta property="og:type" content="article" />
@@ -280,8 +310,8 @@ const BlogPost = () => {
           <meta property="og:image" content={blogOgImage} />
           <meta property="og:site_name" content="Isabelle Hart Interiors" />
           <meta property="article:published_time" content={post.created_at} />
-          <meta property="article:modified_time" content={post.updated_at} />
-          <meta property="article:author" content="Isabelle Hart" />
+          <meta property="article:modified_time" content={latestDate(post.created_at, post.updated_at)} />
+          <meta property="article:author" content={AUTHOR_NAME} />
           <meta property="article:section" content={post.category} />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={blogOgTitle} />
@@ -289,21 +319,30 @@ const BlogPost = () => {
           <meta name="twitter:image" content={blogOgImage} />
           <meta name="pinterest:title" content={post.pinterest_title || blogOgTitle} />
           <meta name="pinterest:description" content={post.pinterest_description || `${blogOgTitle} | Home styling tips from Isabelle Hart Interiors`} />
-          <meta name="description" content={(post.meta_description || blogOgDescription).replace(/most of them f$/, "most of them free.")} />
+          <meta name="description" content={metaDescription(post.slug, post.meta_description, post.excerpt)} />
         </Helmet>
         <div className="fixed left-0 top-0 z-[60] h-0.5 bg-accent transition-[width]" style={{ width: `${progress}%` }} aria-hidden />
         <Navigation />
         <JsonLd data={articleJsonLd} />
+        <JsonLd data={breadcrumbJsonLd(post.slug, post.title, post.room)} />
         {faqJsonLd && <JsonLd data={faqJsonLd} />}
 
       {/* Hero Section */}
       <section className="pt-24 pb-6 md:pt-32 md:pb-8">
         <div className="container mx-auto px-5 md:px-6">
           <div className="max-w-4xl mx-auto md:text-center">
-            <Link to="/decor-ideas" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors mb-8">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Decor Ideas
-            </Link>
+            <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-1 text-sm text-muted-foreground md:justify-center">
+              {breadcrumbItems(post.slug, post.title, post.room).map((item, i, arr) => (
+                <span key={item.url} className="inline-flex items-center gap-1">
+                  {i > 0 && <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
+                  {i === arr.length - 1 ? (
+                    <span aria-current="page" className="max-w-[16rem] truncate text-foreground">{item.name}</span>
+                  ) : (
+                    <Link to={item.url.replace(SITE, '') || '/'} className="hover:text-primary hover:underline">{item.name}</Link>
+                  )}
+                </span>
+              ))}
+            </nav>
             
             <div className="mb-4 flex flex-wrap items-center gap-2 md:justify-center">
               <span className="category-badge inline-block">{post.category}</span>
@@ -319,18 +358,28 @@ const BlogPost = () => {
               {post.excerpt}
             </p>
             
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground pb-6 border-b md:justify-center md:pb-8 border-border">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground pb-6 border-b md:justify-center md:pb-8 border-border">
               <div className="flex items-center gap-2">
-                <User className="w-4 h-4" />
-                <span>{post.author}</span>
+                <img src={logoIsabelleHart} alt="" className="h-8 w-8 rounded-full border border-border bg-background object-contain p-0.5" loading="lazy" />
+                <span>Posted by <Link to="/about" className="font-medium text-foreground hover:underline">{canonicalAuthor(post.author)}</Link></span>
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
-                <span>{new Date(post.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                <span>Published <time dateTime={post.created_at}>{new Date(post.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
+                {showUpdated(post.created_at, post.updated_at) && <> · Updated <time dateTime={post.updated_at}>{new Date(post.updated_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time></>}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4" />
                 <span>{post.read_time}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <PinterestSaveButton
+                  imageUrl={resolveImageUrl(post.image_url)}
+                  description={post.pinterest_description || `${post.title} | Home Styling Tips from Isabelle Hart Interiors`}
+                  url={window.location.href}
+                  size="small"
+                />
+                <span>Save</span>
               </div>
             </div>
           </div>
@@ -392,7 +441,7 @@ const BlogPost = () => {
                 loading="lazy"
               />
               <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-accent mb-2">From the editor</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-accent mb-2">Who writes Isabelle Hart Interiors</p>
                 <h2 className="font-display text-2xl font-medium text-display mb-2">
                   Isabelle Hart Interiors
                 </h2>
@@ -403,7 +452,7 @@ const BlogPost = () => {
                 </p>
                 <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
                   <Link to="/about" className="text-accent underline underline-offset-4 hover:opacity-80">
-                    About Isabelle Hart Interiors
+                    About the editor and how we check our guides
                   </Link>
                   <a
                     href="https://www.pinterest.com/IsabelleHartInteriors/"

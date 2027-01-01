@@ -4,6 +4,7 @@ import PageTransition from "@/components/PageTransition";
 import Newsletter from "@/components/Newsletter";
 import { Heart, Sparkles, Home, Ruler, Palette, ShieldCheck, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { useSiteSetting } from "@/hooks/useSiteSettings";
 
 const About = () => {
@@ -13,6 +14,15 @@ const About = () => {
   return (
     <PageTransition>
       <div className="min-h-screen">
+        <Helmet>
+          <title>About Isabelle Hart Interiors — Who Writes and Checks Our Guides</title>
+          <link rel="canonical" href="https://www.isabellehartinteriors.com/about" />
+          <meta name="description" content="Who writes Isabelle Hart Interiors, how we choose and check every decorating guide, and the measurements, palettes and honesty standard behind the journal." />
+          <meta property="og:title" content="About Isabelle Hart Interiors" />
+          <meta property="og:description" content="Who writes Isabelle Hart Interiors and how we choose and check our guides." />
+          <meta property="og:url" content="https://www.isabellehartinteriors.com/about" />
+          <meta property="og:type" content="website" />
+        </Helmet>
         <Navigation />
       {/* Hero Section */}
       <section className="pt-32 pb-20 bg-muted/30">
@@ -47,9 +57,10 @@ const About = () => {
           <div className="max-w-7xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div>
-                <h2 className="font-display text-3xl md:text-4xl font-medium text-display mb-6">
-                  It started with a love of rooms that feel lived in
+                <h2 id="who-writes" className="font-display text-3xl md:text-4xl font-medium text-display mb-6">
+                  Who writes Isabelle Hart Interiors
                 </h2>
+                <p className="text-muted-foreground leading-relaxed mb-6">It started with a love of rooms that feel lived in.</p>
                 
                 <div className="space-y-6 text-muted-foreground leading-relaxed">
                   <p>
@@ -166,10 +177,11 @@ const About = () => {
       <section className="py-20 bg-background">
         <div className="container mx-auto px-6">
           <div className="max-w-3xl mx-auto">
-            <span className="text-label text-accent mb-4 block text-center">How Our Guides Are Made</span>
-            <h2 className="font-display text-3xl md:text-4xl font-medium text-display mb-8 text-center">
-              Researched, structured, and checked before publishing
+            <span className="text-label text-accent mb-4 block text-center">How We Choose and Check Our Guides</span>
+            <h2 id="how-we-choose-and-check" className="font-display text-3xl md:text-4xl font-medium text-display mb-8 text-center">
+              How we choose and check our guides
             </h2>
+            <p className="text-center text-muted-foreground mb-8">Researched, structured, and checked before publishing.</p>
             <div className="space-y-6 text-muted-foreground leading-relaxed">
               <p>
                 Each guide starts with what people are actually searching for — a room, a style,
