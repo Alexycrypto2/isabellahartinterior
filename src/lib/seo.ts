@@ -30,6 +30,8 @@ const META_TITLE_OVERRIDES: Record<string, string> = {
   "winter-decor-after-christmas-cozy-ideas": "15 January Reset Ideas After Christmas",
 };
 const META_DESC_OVERRIDES: Record<string, string> = {
+  "diy-home-decor-fall":
+    "9 DIY fall home decor ideas with real measurements — foraged branches, velvet pumpkins, aged-look vases and a 30-minute entryway, most of them free.",
   "powder-room-ideas":
     "15 powder room ideas with vanity, panelling, mirror and lighting measurements that turn a small half-bath into a jewel-box room guests remember.",
 };
