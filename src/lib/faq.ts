@@ -1,7 +1,17 @@
 export interface FaqItem { question: string; answerHtml: string; answerText: string; }
 export interface ParsedFaq { beforeHtml: string; heading: string; introHtml: string; faqs: FaqItem[]; afterHtml: string; }
 const norm = (v: string | null) => (v ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const isFaqHeading = (v: string | null) => { const n = norm(v); return n === 'faq' || n.includes('frequently asked questions'); };
+// Editors title the FAQ section several ways ("FAQ", "Laundry room
+// questions", "Questions people ask about …"). Recognise all of them so
+// every post renders the same ANSWERS accordion; the displayed heading is
+// normalised to "Frequently asked questions" in parseFaq below.
+const isFaqHeading = (v: string | null) => {
+  const n = norm(v);
+  return n === 'faq' || n === 'faqs'
+    || n.includes('frequently asked questions')
+    || n.endsWith(' questions')
+    || n.startsWith('questions ');
+};
 const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 export function parseFaq(html: string): ParsedFaq {
@@ -39,6 +49,9 @@ export function parseFaq(html: string): ParsedFaq {
   for (let i = start + 1; i < siblings.length; i++) {
     const n = siblings[i];
     if (n instanceof Element && n.tagName === 'H2') { end = i; break; }
+    // Some posts end the FAQ with a "Keep reading: …" paragraph and no H2;
+    // keep it outside the accordion instead of hiding it in the last answer.
+    if (n instanceof Element && n.tagName === 'P' && /^keep reading\b/i.test(text(n))) { end = i; break; }
   }
   const faqs: FaqItem[] = []; const intro: string[] = []; let current: FaqItem | null = null;
   for (const node of siblings.slice(start + 1, end)) {
@@ -64,5 +77,5 @@ export function parseFaq(html: string): ParsedFaq {
   const wrap = (nodes: ChildNode[]) => nodes.map((n) => n instanceof Element ? n.outerHTML : (n.textContent ?? '')).join('');
   // If heading nested in a wrapper, only split when wrapper is body-level content; otherwise fail safe.
   if (container !== body) return empty;
-  return { beforeHtml: wrap(siblings.slice(0, start)), heading: text(heading), introHtml: intro.join(''), faqs: valid, afterHtml: wrap(siblings.slice(end)) };
+  return { beforeHtml: wrap(siblings.slice(0, start)), heading: 'Frequently asked questions', introHtml: intro.join(''), faqs: valid, afterHtml: wrap(siblings.slice(end)) };
 }
