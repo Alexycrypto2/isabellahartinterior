@@ -10,7 +10,9 @@ import ShopTheLookInline from "@/components/ShopTheLookInline";
 import BlogComments from "@/components/BlogComments";
 import JsonLd from "@/components/JsonLd";
 import FaqAccordion from "@/components/blog/FaqAccordion";
+import GlanceBox from "@/components/blog/GlanceBox";
 import { parseFaq } from "@/lib/faq";
+import { parseGlance } from "@/lib/glance";
 import { useBlogPostBySlug, usePublishedBlogPosts } from "@/hooks/useBlogPosts";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -226,6 +228,7 @@ const BlogPost = () => {
   })();
 
   const parsedFaq = parseFaq(sanitizeHtml(post.content));
+  const parsedGlance = parseGlance(parsedFaq.beforeHtml);
   const faqItems = parsedFaq.faqs.map((f) => ({ question: f.question, answer: f.answerText }));
 
   const articleJsonLd = {
@@ -362,7 +365,9 @@ const BlogPost = () => {
       <section className="pb-12">
         <div className="container mx-auto px-5 md:px-6">
           <article className="max-w-3xl mx-auto prose prose-base md:prose-lg prose-headings:font-display prose-headings:font-medium prose-a:text-accent blog-content editorial-article">
-            <div dangerouslySetInnerHTML={{ __html: parsedFaq.beforeHtml }} />
+            <div dangerouslySetInnerHTML={{ __html: parsedGlance.beforeHtml }} />
+            {parsedGlance.items.length > 0 && <GlanceBox heading={parsedGlance.heading} items={parsedGlance.items} />}
+            {parsedGlance.afterHtml && <div dangerouslySetInnerHTML={{ __html: parsedGlance.afterHtml }} />}
             {parsedFaq.faqs.length > 0 && <FaqAccordion heading={parsedFaq.heading} introHtml={parsedFaq.introHtml} faqs={parsedFaq.faqs} slug={post.slug} />}
             {parsedFaq.afterHtml && <div dangerouslySetInnerHTML={{ __html: parsedFaq.afterHtml }} />}
           </article>
