@@ -54,6 +54,7 @@ const SLUG_PATTERNS: [RegExp, string[]][] = [
   [/valentine/, ["candle","vase","rose","pink","red","heart","throw","pillow","garland","runner","napkin"]],
   [/diy|craft|handmade/, ["paint","wreath","garland","candle","frame","basket","vase","stencil","fabric","ribbon"]],
   [/laundry/, ["basket","baskets","hamper","seagrass","woven","storage","organizer","towel"]],
+  [/patio|outdoor|balcony|garden|deck|terrace/, ["rattan","woven","pendant","light","lantern","olive","tree","potted","planter","herb","jute","rug","natural","seagrass","baskets","ceramic","vase","chair","boucle","lounge","outdoor","cushion","umbrella","bistro","bench","stool","tray","candle","throw","pillow","string"]],
 ];
 
 const tokenize = (text: string): string[] =>
